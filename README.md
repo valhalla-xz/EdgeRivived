@@ -15,6 +15,7 @@ The legacy executable can be activated in a packaged test environment, and inves
 ## Documents / 文書
 
 - [Research report / 調査レポート](docs/research-report.md) — sanitized findings and limits / 個人情報を除いた結果と限界
+- [Development history / 開発経過](docs/development-history.md) — long-form timeline, experiments, and interpretation / 詳細な時系列、試験、解釈
 - [Technical overview / 技術解説](docs/technical-overview.md) — components, activation, and RPC path / 構成要素、起動経路、RPC
 - [Diagnostic handoff / 調査メモ](next-diagnostic.md) — short current-state pointer / 現状の短い引き継ぎ
 
