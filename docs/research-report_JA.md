@@ -1,6 +1,6 @@
 # 調査レポート：現行 Windows 上の EdgeHTML
 ## 要約
-Windows 10 RTM 世代の EdgeHTML アプリを、現行 Windows 11 上でパッケージアプリおよび BrowserBroker 連携の調査ができる段階まで起動しました。直近で確認できた境界は BrowserBroker への COM/RPC 呼び出しです。要求はサーバーに届きますが、NDR パラメーターの後処理中に Broker が失敗します。対話可能なブラウザーセッションの動作は確認できていません。
+Windows 10 RTM 世代の EdgeHTML アプリを、現行 Windows 11 上でパッケージアプリおよび BrowserBroker 連携の調査ができる段階まで起動しました。元のブラウザーウィンドウが描画される様子は撮影できましたが、ページ遷移時にはクラッシュします。診断上の直近の境界は BrowserBroker への COM/RPC 呼び出しです。要求はサーバーに届きますが、NDR パラメーターの後処理中に Broker が失敗します。安定したセッションや外部ページの読み込みは確認できていません。
 ## 観測結果
 1. **起動経路は実際に進んでいます。** パッケージ経由のアクティブ化で旧 Edge プロセスが起動し、BrowserBroker 連携まで到達します。単なる実行ファイル不足や、アプリを起動できていない状態とは区別できます。
 2. **Broker は COM/RPC 要求を受信します。** トレースでは BrowserBroker factory インターフェイス（`IBrowserBrokerFactory`、IID `{2DCC0BD5-890B-401C-9801-23B043FF491A}`）と、観測された経路の opnum 3 を特定しました。

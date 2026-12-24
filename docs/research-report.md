@@ -2,7 +2,7 @@
 
 ## Summary
 
-The original Windows 10 RTM EdgeHTML application has been made to start far enough to exercise its packaged application and BrowserBroker integration on a current Windows 11 build. The latest useful boundary is a BrowserBroker COM/RPC call: the request reaches the server, but the broker fails during NDR parameter cleanup. No successful interactive browser session has been established.
+The original Windows 10 RTM EdgeHTML application has been made to start far enough to exercise its packaged application and BrowserBroker integration on a current Windows 11 build. Captures now show the original browser window rendering, but navigation still crashes. The latest useful diagnostic boundary is a BrowserBroker COM/RPC call: the request reaches the server, but the broker fails during NDR parameter cleanup. A stable session and successful external page load have not been established.
 
 ## Observations
 

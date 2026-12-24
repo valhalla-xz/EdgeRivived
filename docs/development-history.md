@@ -622,33 +622,31 @@
 - The long-term question remains open, but the next useful step is now a precise RPC contract and value comparison.
 
 
-## Latest progress / 最新の進捗
+## Latest progress
 
-### Package capabilities and content processes / 機能宣言とコンテンツプロセス
+### Package capabilities and content processes
 
 Restoring the RTM declarations for shared user certificates, location, microphone and webcam allowed the test to create tab containers with the firewall enabled. This comparison does not identify which individual declaration was necessary.
 
-RTM の共有ユーザー証明書、位置情報、マイク、カメラの宣言を戻すと、ファイアウォール有効のままタブ用コンテナーを作成できました。個々の宣言の必要性は未検証です。
+The captures below show that the original EdgeHTML browser can render its own window: one shows its start page, and the other shows the Reading View settings and app information. The browser still crashed when navigation was attempted; a successful external document render and a stable session remain unverified.
 
-The user observed the new tab and later the “blank page” title. A navigation attempt ended the browser. Successful external document rendering remains unverified.
+![EdgeHTML RTM browser window displaying its start page](images/edgehtml-start-page.jpeg)
 
-新しいタブの表示維持と「空白のページ」の表示を目視しました。外部ページへの遷移を試みた際に本体が終了しました。外部文書の描画完了は未確認です。
+*The original browser window and start page are visible on Windows 11.*
 
-### Runtime comparisons / ランタイム比較
+![EdgeHTML RTM browser window displaying Reading View settings and app information](images/edgehtml-reading-settings.jpeg)
+
+*The Reading View settings and EdgeHTML RTM Broker Test app information are visible.*
+
+### Runtime comparisons
 
 The content process initially failed at the boundary between current `ieapfltr.dll` and RTM `iertutil.dll`. With RTM `ieapfltr.dll` loaded, the observed failure moved to current Chakra. Loading RTM Chakra removed that observed access violation in subsequent captures.
 
-当初は現行 `ieapfltr.dll` と RTM `iertutil.dll` の境界で失敗しました。RTM の `ieapfltr.dll` を読み込むと障害は現行 Chakra に移り、RTM Chakra の試験では同じアクセス違反は観測されませんでした。
-
-### DirectComposition in the content process / 子プロセスの DirectComposition
+### DirectComposition in the content process
 
 An unhandled fail-fast in the second content process led to a dump of `ServiceUIWebPlatformHost::InitializeDCompVisual`. The old ordinal import selected `DCompositionAttachMouseDragToHwnd` instead of `DCompositionCreateDevice2`. Applying the existing import corrections to the observed child allowed that child to exit with code 0 and no recorded exception. The frame still exited with code 1. The cause of that exit and successful navigation remain open.
 
-2番目のコンテンツプロセスの fail-fast を調べ、`ServiceUIWebPlatformHost::InitializeDCompVisual` での失敗を確認しました。旧版の序数インポートは `DCompositionCreateDevice2` の代わりに `DCompositionAttachMouseDragToHwnd` を参照していました。対象の子にも既存の import 補正を適用した試験では、記録された例外はなく終了コードは0でした。本体はコード1で終了し、その理由とページ遷移の成功は未確定です。
-
-### Test limitations and cleanup / 試験の制約と復元
+### Test limitations and cleanup
 
 The debugger observed one content process at a time. The first and second child can behave differently. A logging race caused early cleanup in an earlier run and was corrected. Package and permission restoration succeeded after the final comparison. Firewall profiles stayed enabled throughout.
-
-デバッガーは一度に1つの子を監視しました。最初の子と2番目の子の挙動は異なり得ます。初期の試験ではログ競合で後処理が早まり、後に修正しました。最後の比較後はパッケージと権限の復元を確認しました。ファイアウォールは全試験で有効でした。
 

@@ -44,4 +44,4 @@ An `NdrOleFree` argument of `0x3` is suspicious in this context, but an argument
 
 ## Limits
 
-This is an experimental compatibility investigation, not a supported port. It has not demonstrated a stable browser window, a successful page load, or safe coexistence with all Windows 11 components. The repository intentionally contains no install, signing, registry, ACL, or system-configuration scripts.
+This is an experimental compatibility investigation, not a supported port. The original browser window has been captured rendering, but navigation still crashes; a stable session, successful page load, or safe coexistence with all Windows 11 components has not been demonstrated. The repository intentionally contains no install, signing, registry, ACL, or system-configuration scripts.

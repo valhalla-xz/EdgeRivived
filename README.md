@@ -6,7 +6,7 @@ This project investigates whether the original Microsoft EdgeHTML browser from t
 
 ## Status
 
-The legacy executable can be activated in a packaged test environment, and investigation has reached its BrowserBroker COM/RPC path. Current evidence points to a failure while the modern RPC runtime unmarshals/frees parameters in the broker process. Replacing the client-side OLE Automation DLL did not remove the failure. This is a research result, not a working port: a stable browser window and successful page navigation have not been demonstrated.
+The legacy executable can be activated in a packaged test environment, and investigation has reached its BrowserBroker COM/RPC path. Current evidence points to a failure while the modern RPC runtime unmarshals/frees parameters in the broker process. Replacing the client-side OLE Automation DLL did not remove the failure. The original browser window has been captured rendering, but navigation still crashes and neither a stable session nor a successful page load has been demonstrated.
 
 ## Documents
 
