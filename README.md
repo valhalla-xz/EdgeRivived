@@ -6,14 +6,16 @@
 
 This is the real `MicrosoftEdge.exe` from Windows 10 version 1507. It is not Chromium-based Edge, a WebView, a virtual machine or a rewrite. The repository contains no Microsoft files: you supply your own Windows 10 ISO, and the installer builds the package on your PC.
 
-> This is an experiment with a browser that gets no security updates. Do not sign in or enter personal data with it.
+> **v0.5.0-alpha (.107) reduces page isolation.** Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
+
+The download contains .107. English and Japanese page input and F12 console typing worked on the test PC. The experimental .108 build uses child containers and showed intermittent typing failures.
 
 ## Status
 
 | | |
 | --- | --- |
 | Works | Starting, closing and reopening, local and external pages, scrolling, links, tabs, developer tools (partly) |
-| Known problems | **Typing into web pages and the developer tools console does not work.** In the developer tools, the Network tab reports a start error and the Memory tab is blank. A click on the page does not bring a background window to the front (a click on a tab or the top bar does). Many current sites do not display fully. |
+| Known problems | Ctrl+Space did not switch the IME. In the developer tools, the Network tab reports a start error and the Memory tab is blank. A click on the page does not bring a background window to the front (a click on a tab or the top bar does). Many current sites do not display fully. |
 | Tested | Windows build 26300 with a Japanese ISO. An earlier version also ran on a second PC. |
 
 ## Try it
@@ -22,7 +24,7 @@ See the [installer README](installer/README.md) for the requirements, every chan
 
 ## How it works
 
-Windows 11 still has most of what the 2015 browser needs, but some private interfaces have changed. The installer keeps the matching 2015 libraries private to the package and corrects five files: a missing argument, shifted functions, moved function numbers, a changed identifier, the connection between old and new graphics, and the handling of clicks.
+Windows 11 still has most of what the 2015 browser needs, but some private interfaces have changed. The installer keeps the matching 2015 libraries private to the package and corrects six files: a missing argument, shifted functions, moved function numbers, a changed identifier, the connection between old and new graphics, and the handling of clicks.
 
 The [technical overview](docs/technical-overview.md) explains every correction.
 

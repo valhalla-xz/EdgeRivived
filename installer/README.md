@@ -4,9 +4,11 @@
 
 Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240) next to the current Edge on Windows 11.
 
-**Status: works with a Japanese ISO on Windows build 26300** (page display, links, tabs, closing and reopening). An earlier version also worked on a second PC, including the restart. Other Windows builds and ISO languages may not work.
+Build .107 was tested on one PC running Windows build 26300 with Japanese installation media. The second PC ran an earlier build.
 
-> This browser is from 2015 and gets no security updates. Do not sign in or enter personal data with it.
+> **v0.5.0-alpha (.107) reduces page isolation.** Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
+
+The download contains .107. English and Japanese page input and F12 console typing worked on the test PC. The experimental .108 build uses child containers and showed intermittent typing failures.
 
 ## You need
 
@@ -22,7 +24,7 @@ Put the ISO in the same folder as `Install.ps1`. Any file name works: the script
 powershell -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-The script opens the ISO read-only with DISM, copies the needed files, corrects five of them on your PC, and builds and signs a package there.
+The script opens the ISO read-only with DISM, copies the needed files, corrects six of them on your PC, and builds and signs a package there.
 
 ## What it changes on the PC
 
@@ -47,7 +49,7 @@ Run `Report.ps1`, read the text file it puts on the desktop, and paste it into a
 
 ## Known problems
 
-- Typing into web pages and the developer tools console does not work.
+- Ctrl+Space did not switch the IME on the test PC. Alt + backtick worked.
 - Developer tools: the Network tab reports a start error and the Memory tab is blank.
 - Clicking the page of a background window does not bring it to the front. Click a tab or the top bar instead.
 - Many current sites do not display fully. HTTPS pages can be slow.

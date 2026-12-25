@@ -132,12 +132,14 @@ try {
     if ($source) { Write-Host ((T '使用する ISO: ' 'Using ISO: ') + (Split-Path $source.Iso -Leaf)) }
 
     Write-Host (T @'
+v0.5.0-alpha（.107）はページの隔離が弱くなります。 ページとブラウザー本体が同じ AppContainer で動きます。ページの処理が乗っ取られると、子コンテナで制限されていた本体側のリソースにアクセスされるおそれがあります。2015年版のエンジンはセキュリティ更新が終了しています。信頼できるローカルページでの試験に限定し、ログインや個人情報の入力、外部サイトの閲覧は避けてください。
 この PC に次の変更をします。Uninstall.ps1 で元に戻せます。
  1. このPCで作った証明書を1つ信頼します（ローカルコンピューターの「信頼されたユーザー」）。秘密鍵は署名後すぐ削除します。
  2. DevOverrideEnable を有効にします。PC 全体の設定です。アプリが専用の DLL を読み込めるようになる一方、DLL の差し替えを防ぐ保護が弱まります。
  3. 旧 Edge のブローカーの起動許可に、このパッケージだけを追加します。
  4. 旧 Edge のクラッシュ記録を、この PC の中だけに保存します。自動送信はしません。
 '@ @'
+v0.5.0-alpha (.107) reduces page isolation. Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
 This PC will be changed as follows. Uninstall.ps1 undoes it.
  1. One certificate made on this PC becomes trusted (Local Computer, Trusted People). Its private key is deleted right after signing.
  2. DevOverrideEnable is turned on. This is machine-wide: it lets apps load private DLLs, and weakens a protection against replaced DLLs.

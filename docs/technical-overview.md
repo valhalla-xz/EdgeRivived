@@ -2,7 +2,15 @@
 
 [日本語](technical-overview_JA.md)
 
-This page explains what EdgeRevived does to run the original `MicrosoftEdge.exe` from Windows 10 version 1507 (build 10240, EdgeHTML 12) on Windows 11. It describes installer version `.106`.
+## Release .107 and experimental build .108
+
+**v0.5.0-alpha (.107) reduces page isolation.** Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
+
+Build .107 initializes an attribute value when a text field receives focus. KeyBridge routes ordinary keys and IME input. English text, Japanese composition, arrow keys, PageDown and F12 console input worked on the test PC.
+
+The local .108 experiment restored child containers for pages. One tab accepted typing and IME commits. In a fresh page process, 14 clicks produced zero keydown events. A test sender delivered abc, Tab and the committed character あ to that same form. Reselecting the tab did not restore typing. One transient process shared the browser container. Its role remains unknown.
+
+This page explains what EdgeRevived does to run the original `MicrosoftEdge.exe` from Windows 10 version 1507 (build 10240, EdgeHTML 12) on Windows 11. It describes installer version `.107`.
 
 Statements are marked where they are an inference instead of something observed. "Slot" means a position in a COM interface's function table, counted from 0.
 
@@ -12,7 +20,7 @@ The browser and its engine are the 2015 files. They are not emulated, and nothin
 
 1. **Give the browser an identity.** It is packed as an app package, because this Edge only starts as a packaged app.
 2. **Let 2015 parts meet 2015 parts.** Libraries that must match the browser come from the same ISO and are loaded only by this package.
-3. **Correct the places where 2015 code meets changed Windows code.** These are small edits to five files, plus a short piece of new code.
+3. **Correct the places where 2015 code meets changed Windows code.** These are small edits to six files, plus a short piece of new code.
 
 No Windows system file is replaced.
 
@@ -175,7 +183,7 @@ The installer now copies this file and those of four other libraries. The conten
 | Problem | What is known |
 | --- | --- |
 | Clicking the page of a background window does not bring it to the front | Not caused by correction 8: the original answer gives the same result. The page, browser and broker processes were all refused. **Clicking a tab or the top bar works.** |
-| Typing into web pages and the developer tools console | Keys do not reach the page. Windows 11 does not let processes in different app containers share keyboard focus, and each page has its own container. A fix that keeps this isolation is being looked for. |
+| Keyboard | .107 shares the browser container. A page can lose focus in .108. |
 | Developer tools: Network and Memory tabs | Network reports a start error, Memory is blank. The causes are unknown. |
 | Tab key shows no focus frame on links | The cause is unknown. |
 | Many current sites look incomplete, HTTPS can be slow | The engine is from 2015. The slowness has not been investigated. |

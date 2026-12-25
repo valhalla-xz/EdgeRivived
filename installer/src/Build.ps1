@@ -2,7 +2,7 @@
 . (Join-Path $PSScriptRoot 'Patch.ps1')
 $script:AppFolder = 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
 $script:PackageName = 'Microsoft.MicrosoftEdge'      # the 2015 resource index only matches this name
-$script:PackageVersion = '44.10240.16384.106'
+$script:PackageVersion = '44.10240.16384.107'
 
 if (-not ('EdgeRevived.Identity' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -43,7 +43,7 @@ function New-Manifest([string]$Source, [string]$Destination, [string]$Publisher,
     $one = { param($p) $n = $x.SelectSingleNode($p, $ns); if (-not $n) { throw "Manifest has no $p" }; $n }
     $id = & $one '/f:Package/f:Identity'
     $id.SetAttribute('Name', $script:PackageName); $id.SetAttribute('Publisher', $Publisher); $id.SetAttribute('Version', $script:PackageVersion)
-    (& $one '/f:Package/f:Properties/f:DisplayName').InnerText = 'EdgeRevived (EdgeHTML 12)'
+    (& $one '/f:Package/f:Properties/f:DisplayName').InnerText = 'EdgeRevived (EdgeHTML 12) local test'
     (& $one '/f:Package/f:Properties/f:PublisherDisplayName').InnerText = 'EdgeRevived local build'
     (& $one '/f:Package/f:Dependencies/f:TargetDeviceFamily').SetAttribute('MaxVersionTested', "10.0.$([Environment]::OSVersion.Version.Build).0")
     (& $one '/f:Package/f:Resources/f:Resource').SetAttribute('Language', $Language)
@@ -114,6 +114,7 @@ function New-EdgePackage([string]$RtmWindows, [string]$Work, [string]$ToolFolder
     Convert-RtmFile $exe "$payload\MicrosoftEdge.exe" $spec.'MicrosoftEdge.exe'
     Convert-RtmFile "$app\eModel.dll" "$payload\eModel.dll" $spec.'eModel.dll'
     Convert-RtmFile "$app\F12AppFrame2.dll" "$payload\F12AppFrame2.dll" $spec.'F12AppFrame2.dll'
+    Convert-RtmFile "$sys\edgehtml.dll" "$payload\edgehtml.dll" $spec.'edgehtml.dll'
     Convert-RtmFile "$sys\iertutil.dll" "$local\iertutil.dll" $spec.'iertutil.dll'
     Convert-RtmFile "$sys\browserbroker.dll" "$broker\browserbroker.dll" $spec.'browserbroker.dll'
     foreach ($d in "$broker\browser_broker.exe.local", $local) { Copy-Item -LiteralPath "$broker\browserbroker.dll" -Destination $d }

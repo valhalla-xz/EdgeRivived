@@ -1,7 +1,15 @@
 # Development history: investigation log and technical narrative
 
 > This is the long-form, sanitized history of the project. It explains the branches of investigation and what each experiment established. It is not a setup guide or a transcript of commands.
->
+
+## Release .107 and experimental build .108
+
+**v0.5.0-alpha (.107) reduces page isolation.** Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
+
+Build .107 initializes an attribute value when a text field receives focus. KeyBridge routes ordinary keys and IME input. English text, Japanese composition, arrow keys, PageDown and F12 console input worked on the test PC.
+
+The local .108 experiment restored child containers for pages. One tab accepted typing and IME commits. In a fresh page process, 14 clicks produced zero keydown events. A test sender delivered abc, Tab and the committed character あ to that same form. Reselecting the tab did not restore typing. One transient process shared the browser container. Its role remains unknown.
+
 > **Sections 1 to 17 and "Latest progress" were written before the browser worked.** They are kept as a record, and some of their conclusions turned out to be wrong. The outcome is in [section 18](#18-outcome-the-browser-works). For how the port works, read the [technical overview](technical-overview.md).
 
 ## 1. Project goal and boundaries

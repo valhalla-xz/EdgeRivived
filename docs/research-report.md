@@ -2,11 +2,19 @@
 
 [日本語](research-report_JA.md)
 
+## Release .107 and experimental build .108
+
+**v0.5.0-alpha (.107) reduces page isolation.** Web pages run in the browser’s AppContainer. A compromised page process could access resources available to the browser that a separate child container would restrict. This 2015 engine receives no security fixes. Use trusted local test pages only. Avoid sign-ins, personal data and untrusted sites.
+
+Build .107 initializes an attribute value when a text field receives focus. KeyBridge routes ordinary keys and IME input. English text, Japanese composition, arrow keys, PageDown and F12 console input worked on the test PC.
+
+The local .108 experiment restored child containers for pages. One tab accepted typing and IME commits. In a fresh page process, 14 clicks produced zero keydown events. A test sender delivered abc, Tab and the committed character あ to that same form. Reselecting the tab did not restore typing. One transient process shared the browser container. Its role remains unknown.
+
 ## Question and answer
 
 Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows 11, stay open and render pages with its own engine?
 
-**Yes, on the tested PCs**, with 2015 libraries kept private to its package and small corrections to five of its files. It is an experiment, not a usable everyday browser.
+**Yes, on the tested PCs**, with 2015 libraries kept private to its package and small corrections to six of its files. It is an experiment, not a usable everyday browser.
 
 ## What was observed
 
@@ -15,14 +23,14 @@ Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows
 | Start from the Start menu, stay open, close, reopen | Works |
 | Local and external pages, scrolling | Works |
 | Links | Works |
-| Typing in web pages | Does not work: keys do not reach the page. Earlier versions of this report said it worked |
+| Page input | English and Japanese worked in .107. Results varied in .108. |
 | Adding, closing and switching tabs with the mouse | Works |
 | Raising a background window by clicking its page | Does not work; clicking a tab or the top bar does |
-| Developer tools | Content appears since `.105`; tabs can be switched by mouse since `.106`. No typing in the console, a start error in the Network tab, a blank Memory tab |
+| Developer tools | Content appears since `.105`; tabs can be switched by mouse since `.106`. Console typing worked in .107, a start error in the Network tab, a blank Memory tab |
 | Task Manager while the browser runs | Works since `.104` |
 | Uninstallation | Package, data, certificate, task and broker permission restored; checked on one PC with an earlier version |
 
-Tested with Japanese Windows 10 files. The current version, `.106`, runs on one PC with Windows build 26300. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened; `.106` has not been tried there.
+Tested with Japanese Windows 10 files. Earlier build `.106`, runs on one PC with Windows build 26300. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened; `.106` has not been tried there.
 
 ## Findings
 
