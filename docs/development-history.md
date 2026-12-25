@@ -444,7 +444,7 @@ The local .108 experiment restored child containers for pages. One tab accepted 
 
 - This history is why the published report remains descriptive about privileged host changes. The repository now also includes a separate experimental installer under `installer/`; its status and limits are documented there.
 
-## 11. Current interpretation
+## 11. Earlier interpretation (superseded by section 18)
 
 ### 11.1 There are multiple sequential blockers
 
@@ -456,37 +456,37 @@ The local .108 experiment restored child containers for pages. One tab accepted 
 
 - Correcting package COM permission metadata advanced the broker path but did not prove the broker method completed.
 
-- The latest direct trace places the active failure in server-side RPC parameter cleanup.
+- At that stage, the latest direct trace appeared to place the failure in server-side RPC parameter cleanup. The later diagnosis in section 18 traced it to an argument-count mismatch in `RtlQueryPackageClaims`.
 
 - These observations describe a chain of compatibility boundaries, not one isolated missing file.
 
-### 11.2 What is established
+### 11.2 What had been established then
 
-- The original EdgeHTML application can be activated far enough to exercise its startup path in a packaged test context.
+- The original EdgeHTML application could be activated far enough to exercise its startup path in a packaged test context.
 
 - BrowserBroker receives at least the observed factory call.
 
-- The broker's failure occurs after request arrival, during NDR parameter cleanup.
+- The captured broker failure appeared during NDR parameter cleanup; its cause was later identified as the `RtlQueryPackageClaims` argument-count mismatch.
 
 - RTM OLE Automation on the client alone did not fix that failure.
 
 - The RTM RPC-runtime test did not establish that the runtime loaded.
 
-- The original browser window and basic UI have been captured rendering successfully. External page rendering and a stable session remain unverified.
+- At that stage, external page rendering had not been observed. Section 18 records the later successful rendering of local and external pages.
 
-### 11.3 What remains unknown
+### 11.3 What remained unknown then
 
-- The exact NDR procedure format and parameter ownership attributes for the observed operation remain to be fully decoded.
+- At that stage, the exact NDR procedure format and parameter ownership attributes for the observed operation had not been fully decoded.
 
-- It is not yet known which component first supplies the value later passed to `NdrOleFree`.
+- The initial theory about the value passed to `NdrOleFree` was superseded when the argument-count mismatch was identified.
 
-- The evidence does not prove whether the issue is an old proxy/stub contract, allocator mismatch, invalid parameter, or another broker defect.
+- The initial evidence did not distinguish a proxy/stub contract issue, allocator mismatch, invalid parameter, or another broker defect.
 
 - No controlled run has shown the RTM RPC runtime handling the same broker call.
 
 - It is not established that allowing the call to continue after a broker failure would produce safe browser behavior.
 
-## 12. Why the current next step is specific
+## 12. Why the next step then seemed specific
 
 ### 12.1 Decode the interface contract
 
@@ -584,7 +584,7 @@ The local .108 experiment restored child containers for pages. One tab accepted 
 
 - **Stowed exception:** A Windows mechanism that preserves an earlier error for later reporting by an application framework.
 
-## 16. Open questions and next research
+## 16. Questions that remained open before the outcome
 
 ### 16.1 RPC contract
 
@@ -631,13 +631,13 @@ The local .108 experiment restored child containers for pages. One tab accepted 
 - The long-term question remains open, but the next useful step is now a precise RPC contract and value comparison.
 
 
-## Latest progress
+## Earlier progress, before the outcome below
 
 ### Package capabilities and content processes
 
 Restoring the RTM declarations for shared user certificates, location, microphone and webcam allowed the test to create tab containers with the firewall enabled. This comparison does not identify which individual declaration was necessary.
 
-The captures below show that the original EdgeHTML browser can render its own window: one shows its start page, and the other shows the Reading View settings and app information. The browser still crashed when navigation was attempted; a successful external document render and a stable session remain unverified.
+The captures below document the earlier window-rendering milestone. At that stage, navigation still crashed; the later outcome section below supersedes that status and records successful local and external page rendering.
 
 ![EdgeHTML RTM browser window displaying its start page](images/edgehtml-start-page.jpeg)
 
@@ -669,10 +669,11 @@ On 25 December 2026 the original browser rendered its first pages on Windows 11,
 4. **White page solved.** The page was alive but not attached to the window. A test program without Edge reproduced the refusal and was used to find the shared visual method. With it, the local test page and an external site appeared.
 5. **From debugger to files.** Until then, a debugger made the corrections in memory on every start. They became file edits made on the user's PC, and an installer and uninstaller were written around them.
 6. **Second PC.** The first installer version worked there, including the restart.
-7. **Tabs solved.** A changed interface identifier had turned the whole tab row into a drag area.
-8. **Links solved.** Links had worked under the debugger and failed without it. At first this was put down to function numbers, which was wrong. A test page that counted events showed that the button press was missing. Recording calls without a debugger led to the activation question that Windows asks on every click.
-9. **Task Manager solved.** Its crash dumps led to one comparison with the name of the page program. Renaming the file was enough for Task Manager, and putting the name back inside the process kept the rest working.
-10. **A release that could not be installed.** v0.2.0-alpha failed with every ISO. Two functions used the same variable name, and one ended up calling itself. Local tests had used an unpacked image and never took that path. The ISO path now has its own test.
+7. **Coexistence confirmed.** The original EdgeHTML browser and Chromium-based Edge were open simultaneously on the tested Windows 11 build 26300.10253 system.
+8. **Tabs solved.** A changed interface identifier had turned the whole tab row into a drag area.
+9. **Links solved.** Links had worked under the debugger and failed without it. At first this was put down to function numbers, which was wrong. A test page that counted events showed that the button press was missing. Recording calls without a debugger led to the activation question that Windows asks on every click.
+10. **Task Manager solved.** Its crash dumps led to one comparison with the name of the page program. Renaming the file was enough for Task Manager, and putting the name back inside the process kept the rest working.
+11. **A release that could not be installed.** v0.2.0-alpha failed with every ISO. Two functions used the same variable name, and one ended up calling itself. Local tests had used an unpacked image and never took that path. The ISO path now has its own test.
 
 ### Lessons
 

@@ -22,6 +22,7 @@ Windows 10 バージョン1507の元の `MicrosoftEdge.exe` は、Windows 11 で
 | --- | --- |
 | スタートメニューからの起動、起動の維持、終了、再起動 | 動作 |
 | ローカルと外部のページ、スクロール | 動作 |
+| 元の EdgeHTML 版と Chromium 版 Edge の同時起動 | Windows 11 ビルド26300で両方を同時に起動して確認 |
 | リンク | 動作 |
 | ページ入力 | .107 で英字と日本語を確認。隔離版 .108 は不安定 |
 | マウスでのタブの追加、終了、切り替え | 動作 |
@@ -31,6 +32,12 @@ Windows 10 バージョン1507の元の `MicrosoftEdge.exe` は、Windows 11 で
 | アンインストール | パッケージ、データ、証明書、タスク、ブローカーの権限が元に戻った（以前のバージョンを使い、1台で確認） |
 
 日本語版の Windows 10 のファイルで試験しました。旧版 `.106` は、Windows ビルド26300の PC 1台で動作しています。`.105` は2台目の PC でも動きましたが、開発者ツールは DOM Explorer しか開けませんでした。`.106` は2台目ではまだ試していません。
+
+## スクリーンショットによる確認
+
+![元のEdgeHTML版とChromium版Edgeで開いたWhatIsMyBrowserの判定結果](images/edgehtml-browser-detection-coexistence.png)
+
+*元のEdgeHTML版は「Edge on Windows 10」、Chromium版は「Edge 159 on Windows 11」と判定されています。Windows 11 ビルド26300.10253の同じ試験機で、両方を同時に起動した記録です。*
 
 ## 分かったこと
 

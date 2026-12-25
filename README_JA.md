@@ -16,6 +16,7 @@ Windows 10 バージョン1507の `MicrosoftEdge.exe` そのものです。Chrom
 | --- | --- |
 | 動くもの | 起動、終了、再起動、ローカルと外部のページ、スクロール、リンク、タブ、開発者ツール（一部） |
 | 分かっている問題 | Ctrl+Space で IME が切り替わらない。 開発者ツールのネットワークタブは開始エラーになり、メモリタブは真っ白。後ろにあるときは、ページ部分をクリックしても前面に出ない（タブや上のバーのクリックなら出る）。最近のサイトの多くは完全には表示できない。 |
+| Chromium 版 Edge との共存 | Windows 11 ビルド26300で、元の EdgeHTML 版と Chromium 版 Edge を同時に起動して確認。 |
 | 確認した環境 | Windows ビルド26300と日本語版 ISO。以前のバージョンは2台目の PC でも動作。 |
 
 ## 試すには
@@ -29,6 +30,10 @@ Windows 10 バージョン1507の `MicrosoftEdge.exe` そのものです。Chrom
 それぞれの修正は[移植の仕組み](docs/technical-overview_JA.md)で説明しています。
 
 ## スクリーンショット
+
+![元のEdgeHTML版とChromium版Edgeで開いたWhatIsMyBrowserの判定結果](docs/images/edgehtml-browser-detection-coexistence.png)
+
+*WhatIsMyBrowserでは、元のEdgeHTML版が「Edge on Windows 10」、Chromium版が「Edge 159 on Windows 11」と判定されています。Windows 11 ビルド26300.10253の同じ試験機で両方を起動した記録です。古いブラウザーで外部サイトを閲覧することを推奨するものではありません。*
 
 ![EdgeHTML RTM ブラウザーのスタート画面](docs/images/edgehtml-start-page.jpeg)
 
