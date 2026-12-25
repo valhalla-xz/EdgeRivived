@@ -113,7 +113,10 @@ files = dict([
  finish(APP + 'MicrosoftEdge.exe', 'MicrosoftEdge.exe', [
   (0x8e68e, b'\x40', 'CloseRequest: add_CloseRequested is slot 8 now'),
   (0x124f77, b'\x40', 'same, developer tools page')]),
- finish(APP + 'F12AppFrame2.dll', 'F12AppFrame2.dll', []),   # only host-read edits, see src/Patch.ps1
+ finish(APP + 'F12AppFrame2.dll', 'F12AppFrame2.dll', [   # and host-read edits, see src/Patch.ps1
+  # cmp edx,21h; je +6; jmp [DefWindowProcW]; push 3; pop rax; ret. It replaces a bare jump that is already a registered call target (CFG).
+  (0x19bf0, b'\x83\xfa\x21\x74\x06\xff\x25' + r32(0x19bf7, 0x31500) + b'\x6a\x03\x58\xc3', 'a click in the developer tools must not ask for activation, as in eModel.dll'),
+  (0x190d5, b'\x48\x8d\x05' + r32(0x190d8, 0x19bf0), 'the developer tools window uses it for messages it does not handle')]),
 ])
 IMG2 = pe('System32/iertutil.dll')[2]
 # sub rsp,38h; lea rax,[rbp-48h]; mov [rsp+20h],rax; xor r8d,r8d; xor r9d,r9d; mov rcx,rdi; call rbx; add rsp,38h; ret

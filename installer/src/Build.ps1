@@ -2,7 +2,7 @@
 . (Join-Path $PSScriptRoot 'Patch.ps1')
 $script:AppFolder = 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
 $script:PackageName = 'Microsoft.MicrosoftEdge'      # the 2015 resource index only matches this name
-$script:PackageVersion = '44.10240.16384.105'
+$script:PackageVersion = '44.10240.16384.106'
 
 if (-not ('EdgeRevived.Identity' -as [type])) {
     Add-Type -TypeDefinition @'

@@ -88,7 +88,18 @@
   "F12AppFrame2.dll": {
    "file": "SystemApps\\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\\F12AppFrame2.dll",
    "sha256": "C34DAE8AAB82D12429F12AADCDA4185A06663D30760CA31F96CFF91005EB8A46",
-   "edits": []
+   "edits": [
+    {
+     "rva": "0x19bf0",
+     "bytes": "83fa217406ff25057901006a0358c3",
+     "why": "a click in the developer tools must not ask for activation, as in eModel.dll"
+    },
+    {
+     "rva": "0x190d5",
+     "bytes": "488d05140b0000",
+     "why": "the developer tools window uses it for messages it does not handle"
+    }
+   ]
   },
   "iertutil.dll": {
    "file": "System32\\iertutil.dll",

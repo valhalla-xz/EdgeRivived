@@ -2,7 +2,7 @@
 
 [日本語](technical-overview_JA.md)
 
-This page explains what EdgeRevived does to run the original `MicrosoftEdge.exe` from Windows 10 version 1507 (build 10240, EdgeHTML 12) on Windows 11. It describes installer version `.105`.
+This page explains what EdgeRevived does to run the original `MicrosoftEdge.exe` from Windows 10 version 1507 (build 10240, EdgeHTML 12) on Windows 11. It describes installer version `.106`.
 
 Statements are marked where they are an inference instead of something observed. "Slot" means a position in a COM interface's function table, counted from 0.
 
@@ -138,13 +138,15 @@ The browser tells Windows which part of the title bar can be dragged, through a 
 
 ### 8. Links ignored the left button: a refused activation
 
-*File: `eModel.dll`*
+*Files: `eModel.dll`, `F12AppFrame2.dll`*
 
 Windows asks a window that is being clicked whether it wants to become active (`WM_MOUSEACTIVATE`). The page process passed this to the default handling, which means "yes". After that, the button press never reached the page. Only the release did, so no click happened.
 
 With a debugger attached, everything worked, even without a breakpoint. That made the problem hard to find, because looking at it made it go away. Recording the calls without a debugger, and then with one, showed the difference: the press is missing only in the first case.
 
-The page now answers "do not activate, but deliver the click" (`MA_NOACTIVATE`). Links, input fields and tabs were then confirmed to work without a debugger. The likely reason is that Windows does not let the page process activate the window and drops the click along with the request. This is an inference.
+The page now answers "do not activate, but deliver the click" (`MA_NOACTIVATE`). Links and tabs were then confirmed to work without a debugger. The likely reason is that Windows does not let the page process activate the window and drops the click along with the request. This is an inference.
+
+The developer tools window has its own copy of this problem in `F12AppFrame2.dll`: its tabs did not react to clicks. Since `.106`, it gives the same answer.
 
 ### 9. Task Manager closed itself: a name it still knows
 
@@ -160,7 +162,7 @@ The old name also matters inside the process. The 2015 libraries and Windows' ow
 
 `F12Script2.dll` contains the pages of the developer tools, but none of their text. That is in a separate file, `F12Script2.dll.mui`, in a folder named after the language. Windows 11 does not have it, and earlier installer versions did not copy it. Without the file, none of the 1202 texts could be loaded. With it, all could.
 
-The installer now copies this file and those of four other libraries. **Whether this makes the developer tools appear has not been tested yet.** Only the language of the ISO is included.
+The installer now copies this file and those of four other libraries. The content of the developer tools now appears. Only the language of the ISO is included.
 
 ## Why the edits look like this
 
@@ -173,7 +175,8 @@ The installer now copies this file and those of four other libraries. **Whether 
 | Problem | What is known |
 | --- | --- |
 | Clicking the page of a background window does not bring it to the front | Not caused by correction 8: the original answer gives the same result. The page, browser and broker processes were all refused. **Clicking a tab or the top bar works.** |
-| Developer tools are blank below the "F12" heading | Seen up to `.104`. Missing language files are the likely cause; see correction 10. Not confirmed. |
+| Typing into web pages and the developer tools console | Keys do not reach the page. Windows 11 does not let processes in different app containers share keyboard focus, and each page has its own container. A fix that keeps this isolation is being looked for. |
+| Developer tools: Network and Memory tabs | Network reports a start error, Memory is blank. The causes are unknown. |
 | Tab key shows no focus frame on links | The cause is unknown. |
 | Many current sites look incomplete, HTTPS can be slow | The engine is from 2015. The slowness has not been investigated. |
 
@@ -186,7 +189,7 @@ The function numbers and the title bar identifier are read from the PC. These ar
 - the answer in correction 8,
 - the place where correction 9 finds the program name.
 
-Version `.104` (corrections 1 to 9) has run on one PC with Windows build 26300, built from a Japanese image that was already unpacked. Version `.105` has passed the automatic checks but has not been installed yet. An earlier version also ran on a second PC. Its build number has not been recorded.
+Version `.106` runs on one PC with Windows build 26300. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened. The likely cause is the click problem fixed in `.106`, which has not been tried there. The build number of that PC has not been recorded.
 
 ## Safety
 

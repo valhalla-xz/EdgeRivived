@@ -4,7 +4,7 @@
 
 Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240) next to the current Edge on Windows 11.
 
-**Status: works with a Japanese ISO on Windows build 26300** (page display, links, input fields, tabs, closing and reopening). An earlier version also worked on a second PC, including the restart. Other Windows builds and ISO languages may not work.
+**Status: works with a Japanese ISO on Windows build 26300** (page display, links, tabs, closing and reopening). An earlier version also worked on a second PC, including the restart. Other Windows builds and ISO languages may not work.
 
 > This browser is from 2015 and gets no security updates. Do not sign in or enter personal data with it.
 
@@ -47,7 +47,8 @@ Run `Report.ps1`, read the text file it puts on the desktop, and paste it into a
 
 ## Known problems
 
-- Developer tools were blank in earlier versions. This version adds missing language files that should fix it, but this has not been tested.
+- Typing into web pages and the developer tools console does not work.
+- Developer tools: the Network tab reports a start error and the Memory tab is blank.
 - Clicking the page of a background window does not bring it to the front. Click a tab or the top bar instead.
 - Many current sites do not display fully. HTTPS pages can be slow.
 

@@ -71,6 +71,18 @@ if i:
     ck('page process gets its old name back', [rename(x) for x in (PAGE, 'EdgeRevivedPage.exe')] == ['microsoftedgecp.exe#'] * 2)
     same = ['python.exe', 'MicrosoftEdge.exe', 'browser_broker.exe', 'edgerevivedpagf.exe', 'xdgerevivedpage.exe', 'edgerevivedpage.exe2']
     ck('other programs keep their names', [rename(x) for x in same] == [x + '#' for x in same])
+t = load('F12AppFrame2.dll')
+if t:
+    dw = C.windll.user32.DefWindowProcW; C.windll.user32.GetDesktopWindow.restype = P; desk = C.windll.user32.GetDesktopWindow()
+    old = C.c_uint(); k.VirtualProtect.argtypes = [P, C.c_size_t, C.c_uint, P]; k.VirtualProtect(t + 0x31500, 8, 4, C.byref(old)); Q.from_address(t + 0x31500).value = C.cast(dw, P).value
+    T = C.WINFUNCTYPE(C.c_ssize_t, P, C.c_uint, Q, Q); w = T(t + 0x19bf0); d = T(C.cast(dw, P).value)
+    ck('developer tools click: no activation', w(desk, 0x21, 0, 0) == 3); ck('developer tools: other messages reach DefWindowProc', [w(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)] == [d(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)])
+    b = C.string_at(t + 0x190d5, 7); ck('developer tools window uses that code', b[:3] == b'\x48\x8d\x05' and 0x190dc + struct.unpack('<i', b[3:])[0] == 0x19bf0)
+    a = open(os.path.join(win, 'SystemApps/Microsoft.MicrosoftEdge_8wekyb3d8bbwe/F12AppFrame2.dll'), 'rb').read()
+    ck('only padding was used', a[0x18ff7:0x19000] == b'\xcc' * 9)
+    cfg = t + struct.unpack('<I', C.string_at(t + struct.unpack('<I', C.string_at(t + 60, 4))[0] + 24 + 112 + 80, 4))[0]
+    tab, n, fl = struct.unpack('<QQI', C.string_at(cfg + 0x80, 20)); st = 4 + (fl >> 28)
+    ck('that code is a registered call target', 0x19bf0 in [struct.unpack('<I', C.string_at(tab + st * j, 4))[0] for j in range(n)])
 def unwind(name, h, rvas):
     for r in rvas:
         b = Q(); p = nt.RtlLookupFunctionEntry(h + r, C.byref(b), None)
