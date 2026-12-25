@@ -26,6 +26,7 @@ def obj(slots):
         cb = C.WINFUNCTYPE(I, *args)(f); alive.append(cb); vt[i] = C.cast(cb, P).value
     o[40] = C.addressof(vt); alive.extend((vt, o)); return C.addressof(o) + 320
 F = C.WINFUNCTYPE(C.c_uint, Q, Q, Q, Q)
+PAGE = 'edgerevivedpage.exe'
 e = load('eModel.dll')
 if e:
     IMG = 0x554000; code = e + IMG
@@ -46,6 +47,7 @@ if e:
     old = C.c_uint(); k.VirtualProtect.argtypes = [P, C.c_size_t, C.c_uint, P]; k.VirtualProtect(e + 0x2ec298, 8, 4, C.byref(old)); Q.from_address(e + 0x2ec298).value = C.cast(dw, P).value
     w = C.WINFUNCTYPE(C.c_ssize_t, P, C.c_uint, Q, Q)(code + 0x670); d = C.WINFUNCTYPE(C.c_ssize_t, P, C.c_uint, Q, Q)(C.cast(dw, P).value)
     ck('page click: no activation', w(desk, 0x21, 0, 0) == 3); ck('other messages reach DefWindowProc', [w(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)] == [d(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)])
+    b = C.string_at(e + 0x1049e2, 7); ck('page process lookup uses the new name', b[:3] == b'\x48\x8d\x15' and C.wstring_at(e + 0x1049e9 + struct.unpack('<i', b[3:])[0]) == PAGE)
     for rva, tgt in ((0x3256a, 0x670), (0x67d10, 0x600), (0xe5624, 0x640), (0xe5652, 0x660)):
         b = C.string_at(e + rva, 5); ck('call site 0x%x' % rva, b[0] == 0xe8 and rva + 5 + struct.unpack('<i', b[1:])[0] == IMG + tgt)
 i = load('iertutil.dll')
@@ -54,6 +56,21 @@ if i:
     # r8 and r9 hold junk; the added code must clear them. rdx is the command line.
     r = F(tramp(i + 0x376000, rbx=C.cast(f, P).value, rdi=0x4444, rbp=bp))(9, 0x5555, 9, 9)
     ck('RAC launch arguments', r == 0x1234 and got == [(0x4444, 0x5555, None, None, bp - 0x48)], got)
+if i:
+    b = C.string_at(i + 0x1435, 7); ck('page process is started under the new name', b[:3] == b'\x4c\x8d\x05' and C.wstring_at(i + 0x143c + struct.unpack('<i', b[3:])[0]) == PAGE)
+    b = C.string_at(i + 0x4d60c, 5); ck('start-up call goes to the added code', b[0] == 0xe8 and 0x4d611 + struct.unpack('<i', b[1:])[0] == 0x376020)
+    # The added code edits the loader's record of this program, so give that record a stand-in name for the test. The cookie set-up it goes on to is a plain return here.
+    old = C.c_uint(); k.VirtualProtect.argtypes = [P, C.c_size_t, C.c_uint, P]; k.VirtualProtect(i + 0x4dec4, 1, 0x40, C.byref(old)); C.memmove(i + 0x4dec4, b'\xc3', 1)
+    nt.RtlGetCurrentPeb.restype = Q; q = lambda a: Q.from_address(a).value
+    ent = q(q(nt.RtlGetCurrentPeb() + 0x18) + 0x10); keep = C.string_at(ent + 0x58, 16)
+    def rename(name):
+        s = C.create_unicode_buffer(name + '#', 64); C.memmove(ent + 0x58, struct.pack('<HHIQ', 2 * len(name), 2 * len(name) + 2, 0, C.addressof(s)), 16)
+        try: C.WINFUNCTYPE(None)(i + 0x376020)()
+        finally: C.memmove(ent + 0x58, keep, 16)
+        return s.value
+    ck('page process gets its old name back', [rename(x) for x in (PAGE, 'EdgeRevivedPage.exe')] == ['microsoftedgecp.exe#'] * 2)
+    same = ['python.exe', 'MicrosoftEdge.exe', 'browser_broker.exe', 'edgerevivedpagf.exe', 'xdgerevivedpage.exe', 'edgerevivedpage.exe2']
+    ck('other programs keep their names', [rename(x) for x in same] == [x + '#' for x in same])
 def unwind(name, h, rvas):
     for r in rvas:
         b = Q(); p = nt.RtlLookupFunctionEntry(h + r, C.byref(b), None)

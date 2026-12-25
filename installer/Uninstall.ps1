@@ -15,7 +15,7 @@ if ($state -and $state.UserSid -ne $me) { Write-Warning (T 'インストール�
 Write-Host (T '旧 Edge のパッケージ、お気に入りや履歴などのデータ、証明書、起動許可、クラッシュ記録の設定を取り除きます。' 'This removes the package with its data (favorites, history), the certificate, the launch permission and the crash dump setting.')
 if ($state -and $state.DevOverrideSet) { Write-Host (T 'DevOverrideEnable も元に戻します。反映には PC の再起動が必要です。' 'DevOverrideEnable is restored too. That needs a restart to take effect.') -ForegroundColor Yellow }
 if (-not (Confirm-Step (T 'アンインストールしますか？' 'Uninstall?'))) { return }
-if ($pkg) { Get-Process MicrosoftEdge, MicrosoftEdgeCP, browser_broker -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($pkg.InstallLocation, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force }
+if ($pkg) { Get-Process MicrosoftEdge, MicrosoftEdgeCP, EdgeRevivedPage, browser_broker -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($pkg.InstallLocation, [StringComparison]::OrdinalIgnoreCase) } | Stop-Process -Force }
 $undo = Undo-All $state
 if ($undo.Problems.Count) {
     Write-Warning ((T '元に戻せなかった項目があります。記録は残しました。もう一度実行してください: ' 'Some items could not be undone. The record was kept, so you can run this again: ') + "`n - " + ($undo.Problems -join "`n - ")); return

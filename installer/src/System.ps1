@@ -5,7 +5,7 @@ $script:TaskName = 'EdgeRevived-ContinueSetup'
 $script:Publisher = 'CN=EdgeRevived Local Build'
 $script:IfeoKey = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options'
 $script:DumpRoot = 'HKLM:\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps'
-$script:Programs = 'MicrosoftEdge.exe', 'MicrosoftEdgeCP.exe', 'browser_broker.exe'
+$script:Programs = 'MicrosoftEdge.exe', 'MicrosoftEdgeCP.exe', 'EdgeRevivedPage.exe', 'browser_broker.exe'
 $script:BrokerAppId = 'SOFTWARE\Classes\AppID\{DD9C53BC-8441-4B94-BD0E-36E6E02A6D61}'
 
 function T([string]$Ja, [string]$En) { if ((Get-UICulture).TwoLetterISOLanguageName -eq 'ja') { $Ja } else { $En } }
@@ -108,7 +108,7 @@ function Copy-ApplicationLocal([string]$From, [string]$InstallLocation) {
     $to = Join-Path $meta 'Application.Local'
     & "$env:WINDIR\System32\robocopy.exe" $From $to /E /B /COPY:DT /R:1 /W:1 /NP /NJH /NJS /NDL /NFL | Out-Null   # /B: no owner or permission change
     if ($LASTEXITCODE -ge 8) { throw "Copying the private DLLs failed ($LASTEXITCODE)." }
-    foreach ($f in Get-ChildItem -LiteralPath $From -File) { if ((Get-FileHash -LiteralPath $f.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $to $f.Name)).Hash) { throw "Private DLL differs after copying: $($f.Name)" } }
+    foreach ($f in Get-ChildItem -LiteralPath $From -File -Recurse) { if ((Get-FileHash -LiteralPath $f.FullName).Hash -ne (Get-FileHash -LiteralPath (Join-Path $to $f.FullName.Substring($From.TrimEnd('\').Length + 1))).Hash) { throw "Private DLL differs after copying: $($f.Name)" } }
 }
 
 # ---- crash dumps, kept on this PC only. Returns the program names that were set up here.

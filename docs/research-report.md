@@ -17,11 +17,11 @@ Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows
 | Links, typing in input fields | Works |
 | Adding, closing and switching tabs with the mouse | Works |
 | Raising a background window by clicking its page | Does not work; clicking a tab or the top bar does |
-| Developer tools | Window stays open, content is blank |
-| Task Manager while the browser runs | Closes |
+| Developer tools | Window stays open, content is blank up to `.104`; a likely fix in `.105` is untested |
+| Task Manager while the browser runs | Works since `.104` |
 | Uninstallation | Package, data, certificate, task and broker permission restored; checked on one PC with an earlier version |
 
-Tested with a Japanese ISO. The current version (`.103`) ran on one PC with Windows build 26300. An earlier version also ran on a second PC.
+Tested with Japanese Windows 10 files. Version `.104` ran on one PC with Windows build 26300. The current version, `.105`, has passed the automatic checks but has not been installed yet. An earlier version also ran on a second PC.
 
 ## Findings
 

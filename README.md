@@ -13,7 +13,7 @@ This is the real `MicrosoftEdge.exe` from Windows 10 version 1507. It is not Chr
 | | |
 | --- | --- |
 | Works | Starting, closing and reopening, local and external pages, scrolling, links, input fields, tabs |
-| Known problems | Developer tools are blank. Task Manager closes while the browser runs. A click on the page does not bring a background window to the front (a click on a tab or the top bar does). Many current sites do not display fully. |
+| Known problems | Developer tools may be blank (a likely fix is untested). A click on the page does not bring a background window to the front (a click on a tab or the top bar does). Many current sites do not display fully. |
 | Tested | Windows build 26300 with a Japanese ISO. An earlier version also ran on a second PC. |
 
 ## Try it

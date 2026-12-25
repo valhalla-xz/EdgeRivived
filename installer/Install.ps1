@@ -43,11 +43,11 @@ function Get-Tools([string]$To) {
     }
 }
 
-# Runs -Do with the drive root of an ISO. An ISO that was not mounted before is closed again.
-function Use-Iso([string]$Iso, [scriptblock]$Do) {
+# Runs -IsoAction with the drive root of an ISO. The name must differ from the -Do of Use-RtmImage: a block that is passed in sees the variables of this function first. An ISO that was not mounted before is closed again.
+function Use-Iso([string]$Iso, [scriptblock]$IsoAction) {
     $was = (Get-DiskImage -ImagePath $Iso).Attached
     if (-not $was) { Mount-DiskImage -ImagePath $Iso -Access ReadOnly | Out-Null }
-    try { & $Do "$((Get-DiskImage -ImagePath $Iso | Get-Volume).DriveLetter):\" } finally { if (-not $was) { Dismount-DiskImage -ImagePath $Iso | Out-Null } }
+    try { & $IsoAction "$((Get-DiskImage -ImagePath $Iso | Get-Volume).DriveLetter):\" } finally { if (-not $was) { Dismount-DiskImage -ImagePath $Iso | Out-Null } }
 }
 
 # Looks at the content, not the name, of every ISO next to this script. Returns the first one with Windows 10 build 10240 x64.
@@ -121,7 +121,7 @@ try {
     # ---- checks: nothing is changed
     if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Only x64 Windows is supported.' }
     $old = Read-State; if ($old) { throw (T "前回の導入（$($old.Stage)）が残っています。先に Uninstall.ps1 を実行してください。" "A previous setup ($($old.Stage)) is present. Run Uninstall.ps1 first.") }
-    if (Get-Process MicrosoftEdge, MicrosoftEdgeCP, browser_broker -ErrorAction SilentlyContinue) { throw (T '旧 Edge が起動中です。閉じてからやり直してください。' 'The original Edge is running. Close it first.') }
+    if (Get-Process MicrosoftEdge, MicrosoftEdgeCP, EdgeRevivedPage, browser_broker -ErrorAction SilentlyContinue) { throw (T '旧 Edge が起動中です。閉じてからやり直してください。' 'The original Edge is running. Close it first.') }
     if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState -eq 1) { throw (T 'Smart App Control が有効な PC では動きません。何も変更していません。' 'This does not work on a PC with Smart App Control turned on. Nothing was changed.') }
     [void](Get-BrokerPermission)
     . (Join-Path $PSScriptRoot 'src\Build.ps1'); foreach ($f in 'eModel.dll', 'MicrosoftEdge.exe', 'F12AppFrame2.dll') { [void](Get-HostEdits $f) }

@@ -57,6 +57,11 @@ r32 = lambda frm, to: struct.pack('<i', to - (frm + 4))
 def call(at, to): return b'\xe8' + r32(at + 1, to)
 def jmp(at, to): return b'\xe9' + r32(at + 1, to)
 
+def lea_rdx(at, to): return b'\x48\x8d\x15' + r32(at + 3, to)
+# Task Manager in current Windows closes itself when a window belongs to a process file named MicrosoftEdgeCP.exe. The page
+# process therefore runs from a copy with another name of the same length. The strings the 2015 code compares stay as they are.
+PAGE = 'edgerevivedpage.exe'; PAGEW = (PAGE + '\0').encode('utf-16le')
+
 def finish(path, name, edits, code=None, funcs=(), data=0):
     d, secs, image, exc = pe(path)
     e = {'file': path.replace('/', '\\'), 'sha256': hashlib.sha256(d).hexdigest().upper(), 'edits': [{'rva': '0x%x' % r, 'bytes': b.hex(), 'why': w} for r, b, w in edits]}
@@ -77,7 +82,7 @@ MAGIC = b'\x48\xb8' + struct.pack('<Q', 0x1122334455667788)
 IMG = pe(APP + 'eModel.dll')[2]
 exc = pe(APP + 'eModel.dll')[3]
 def emodel_code(DATA):
-    code = bytearray(b'\xcc' * 0x690); fn = []
+    code = bytearray(b'\xcc' * 0x690) + PAGEW; fn = []
     for name, at in (('bridge_add', 0), ('bridge_remove', 0x400)):
         c, un = br[name]
         if c.count(MAGIC) != 1 or len(c) > (0x400 if at == 0 else 0x200): raise SystemExit('unexpected code for ' + name)
@@ -102,6 +107,7 @@ files = dict([
   (0xe5624, call(0xe5624, IMG + 0x640) + nop(3), 'matching removal'),
   (0xe5652, call(0xe5652, IMG + 0x660) + nop(4), 'matching removal of the previous visual'),
   (0x3256a, call(0x3256a, IMG + 0x670) + nop(1), 'a click in the page must not ask for activation: Windows refuses it and drops the button press'),
+  (0x1049e2, lea_rdx(0x1049e2, IMG + 0x690), 'look for the page process under its new file name'),
   (0xaa4d4, nop(6), 'a refused DetachInputQueues must not end the browser'),
   (0xaa570, nop(6), 'a refused ReattachInputQueues must not end the browser')], code, fn, 0x1000),
  finish(APP + 'MicrosoftEdge.exe', 'MicrosoftEdge.exe', [
@@ -112,10 +118,26 @@ files = dict([
 IMG2 = pe('System32/iertutil.dll')[2]
 # sub rsp,38h; lea rax,[rbp-48h]; mov [rsp+20h],rax; xor r8d,r8d; xor r9d,r9d; mov rcx,rdi; call rbx; add rsp,38h; ret
 launch = bytes.fromhex('4883ec38488d45b848894424204533c04533c9488bcfffd34883c438c3')
+def own_name(at):
+    """Runs once when the DLL starts, before other code asks for the program name. In the renamed page process it puts the
+    name the 2015 code and wininet expect back into the loader's own record. Other processes still see the real file name."""
+    a = bytes.fromhex('65488b042560000000' '488b4018' '488b4010' '6683785826' '75')   # rax = first loader entry (the program); its name is 19 characters?
+    b = bytes.fromhex('488b4860'); s = at + len(a) + 1 + len(b)                        # rcx = name buffer
+    b += lea_rdx(s, at + 0x80) + bytes.fromhex('4533c0')
+    top = len(b); b += bytes.fromhex('420fb70401' '83c820' '66423b0402' '75'); hole = len(b); b += b'\0' + bytes.fromhex('4983c002' '4983f826')   # compare, ignoring case
+    b += b'\x75' + struct.pack('b', top - len(b) - 2)
+    b += lea_rdx(at + len(a) + 1 + len(b), 0xab798)                                    # iertutil's own copy of the old name
+    top = len(b); b += bytes.fromhex('4983e802' '420fb70402' '6642890401'); b += b'\x75' + struct.pack('b', top - len(b) - 2)
+    b = bytearray(b); b[hole] = len(b) - hole - 1
+    c = a + bytes([len(b)]) + bytes(b); c += jmp(at + len(c), 0x4dec4)                 # go on to __security_init_cookie
+    if len(c) > 0x80: raise SystemExit('own_name is too long')
+    return c.ljust(0x80, b'\xcc') + PAGEW
 files.update([
  finish('System32/iertutil.dll', 'iertutil.dll', [
   (0x2aaa, b'\x48', 'RestrictedAppContainer factory: Open is slot 9 now (8 is a delete)'),
-  (0x2942, call(0x2942, IMG2) + nop(4), 'RestrictedAppContainer launch takes two more arguments now')], launch, [(0, len(launch), bytes.fromhex('0104010004620000'))]),
+  (0x2942, call(0x2942, IMG2) + nop(4), 'RestrictedAppContainer launch takes two more arguments now'),
+  (0x1435, b'\x4c\x8d\x05' + r32(0x1438, IMG2 + 0xa0), 'start the page process from the renamed copy'),
+  (0x4d60c, call(0x4d60c, IMG2 + 0x20), 'restore the name inside the page process')], launch.ljust(0x20, b'\xcc') + own_name(IMG2 + 0x20), [(0, len(launch), bytes.fromhex('0104010004620000'))]),
  finish('System32/browserbroker.dll', 'browserbroker.dll', [
   # xor edx,edx; lea rax,[rsp+40h]; [rax-8],[rax-10h],[rax-18h]=0; [rax-20h]=rax; [rax]=0FEh; rcx=[rax+8]; lea r9,[rax+20h]; xor r8d,r8d
   (0x3af6, bytes.fromhex('33d2488d442440488950f8488950f0488950e8488940e048c700fe000000488b48084c8d48204533c0') + nop(5), 'RtlQueryPackageClaims has an eighth argument now; pass null')]),

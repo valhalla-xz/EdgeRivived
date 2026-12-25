@@ -47,8 +47,7 @@ Run `Report.ps1`, read the text file it puts on the desktop, and paste it into a
 
 ## Known problems
 
-- Developer tools open, but their content is blank.
-- Task Manager closes while this browser runs. Close the browser first.
+- Developer tools were blank in earlier versions. This version adds missing language files that should fix it, but this has not been tested.
 - Clicking the page of a background window does not bring it to the front. Click a tab or the top bar instead.
 - Many current sites do not display fully. HTTPS pages can be slow.
 

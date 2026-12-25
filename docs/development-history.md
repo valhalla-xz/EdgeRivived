@@ -663,6 +663,8 @@ On 25 December 2026 the original browser rendered its first pages on Windows 11,
 6. **Second PC.** The first installer version worked there, including the restart.
 7. **Tabs solved.** A changed interface identifier had turned the whole tab row into a drag area.
 8. **Links solved.** Links had worked under the debugger and failed without it. At first this was put down to function numbers, which was wrong. A test page that counted events showed that the button press was missing. Recording calls without a debugger led to the activation question that Windows asks on every click.
+9. **Task Manager solved.** Its crash dumps led to one comparison with the name of the page program. Renaming the file was enough for Task Manager, and putting the name back inside the process kept the rest working.
+10. **A release that could not be installed.** v0.2.0-alpha failed with every ISO. Two functions used the same variable name, and one ended up calling itself. Local tests had used an unpacked image and never took that path. The ISO path now has its own test.
 
 ### Lessons
 

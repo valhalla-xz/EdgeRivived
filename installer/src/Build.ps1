@@ -2,7 +2,7 @@
 . (Join-Path $PSScriptRoot 'Patch.ps1')
 $script:AppFolder = 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
 $script:PackageName = 'Microsoft.MicrosoftEdge'      # the 2015 resource index only matches this name
-$script:PackageVersion = '44.10240.16384.103'
+$script:PackageVersion = '44.10240.16384.105'
 
 if (-not ('EdgeRevived.Identity' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -100,10 +100,15 @@ function New-EdgePackage([string]$RtmWindows, [string]$Work, [string]$ToolFolder
     foreach ($i in Get-ChildItem -LiteralPath $app -Force) {
         if ($i.Name -notin 'pris', 'AppxBlockMap.xml', 'AppxManifest.xml', 'AppxSignature.p7x', 'Application.manifest', 'resources.pri', 'eModel.dll', 'MicrosoftEdge.exe', 'microsoft.system.package.metadata') { Copy-Item -LiteralPath $i.FullName -Destination $payload -Recurse }
     }
+    Copy-Item -LiteralPath "$app\MicrosoftEdgeCP.exe" -Destination "$payload\EdgeRevivedPage.exe"   # the page process runs under this name, see dev/make_patches.py
     Copy-Item -LiteralPath "$sys\edgehtml.dll", "$sys\WinMetadata\Windows.UI.Xaml.winmd" -Destination $payload
     foreach ($n in 'BrokerLib.dll', 'browcli.dll', 'browser.dll', 'BrowserSettingSync.dll', 'browser_broker.exe', 'browseui.dll', 'crypt32.dll', 'ieproxy.dll', 'iertutil.dll', 'mpr.dll', 'oleaut32.dll', 'urlmon.dll', 'wininet.dll', 'xmllite.dll') { Copy-Item -LiteralPath "$sys\$n" -Destination $broker }
     Copy-Item -LiteralPath "$sys\ieapfltr.dll" -Destination "$payload\RTMFilter"
     foreach ($n in 'urlmon.dll', 'ieapfltr.dll', 'Chakra.dll', 'F12\F12Platform2.dll', 'F12\F12Script2.dll', 'F12\F12Tab2.dll', 'F12\DiagnosticsTap.dll') { Copy-Item -LiteralPath "$sys\$n" -Destination $local }
+    # Texts are in separate language files that must sit beside their DLL. Windows 11 has none for F12Script2.dll, which leaves the developer tools without any text.
+    New-Item -ItemType Directory -Path "$payload\$lang", "$local\$lang" -Force | Out-Null
+    Copy-Item -LiteralPath "$sys\$lang\edgehtml.dll.mui" -Destination "$payload\$lang"
+    foreach ($n in "$lang\iertutil.dll.mui", "$lang\urlmon.dll.mui", "F12\$lang\F12Platform2.dll.mui", "F12\$lang\F12Script2.dll.mui") { Copy-Item -LiteralPath "$sys\$n" -Destination "$local\$lang" }
     Get-ChildItem -LiteralPath $payload, $local -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
 
     Convert-RtmFile $exe "$payload\MicrosoftEdge.exe" $spec.'MicrosoftEdge.exe'
