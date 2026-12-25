@@ -16,8 +16,8 @@ The download contains .107. English and Japanese page input and F12 console typi
 | --- | --- |
 | Works | Starting, closing and reopening, local and external pages, scrolling, links, tabs, developer tools (partly) |
 | Known problems | Ctrl+Space did not switch the IME. In the developer tools, the Network tab reports a start error and the Memory tab is blank. A click on the page does not bring a background window to the front (a click on a tab or the top bar does). Many current sites do not display fully. |
-| Chromium Edge coexistence | Both the original EdgeHTML browser and Chromium-based Edge were open at the same time on Windows 11 build 26300. |
-| Tested | Windows build 26300 with a Japanese ISO. An earlier version also ran on a second PC. |
+| Chromium Edge coexistence | Both the original EdgeHTML browser and Chromium-based Edge were open at the same time on Windows 11 build 26300.10253. |
+| Tested | Windows 11 build 26300.10253 with a Japanese ISO. An earlier version also ran on a second PC. |
 
 ## Try it
 

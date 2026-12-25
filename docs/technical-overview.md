@@ -197,7 +197,7 @@ The function numbers and the title bar identifier are read from the PC. These ar
 - the answer in correction 8,
 - the place where correction 9 finds the program name.
 
-Version `.106` runs on one PC with Windows build 26300. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened. The likely cause is the click problem fixed in `.106`, which has not been tried there. The build number of that PC has not been recorded.
+Version `.106` ran on one PC with Windows 11 build 26300.10253. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened. The likely cause is the click problem fixed in `.106`, which has not been tried there. The build number of that PC has not been recorded.
 
 ## Safety
 

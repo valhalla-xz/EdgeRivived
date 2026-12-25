@@ -22,7 +22,7 @@ Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows
 | --- | --- |
 | Start from the Start menu, stay open, close, reopen | Works |
 | Local and external pages, scrolling | Works |
-| Original EdgeHTML browser open alongside Chromium-based Edge | Both browsers were open at the same time on Windows 11 build 26300 |
+| Original EdgeHTML browser open alongside Chromium-based Edge | Both browsers were open at the same time on Windows 11 build 26300.10253 |
 | Links | Works |
 | Page input | English and Japanese worked in .107. Results varied in .108. |
 | Adding, closing and switching tabs with the mouse | Works |
@@ -31,7 +31,7 @@ Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows
 | Task Manager while the browser runs | Works since `.104` |
 | Uninstallation | Package, data, certificate, task and broker permission restored; checked on one PC with an earlier version |
 
-Tested with Japanese Windows 10 files. Earlier build `.106`, runs on one PC with Windows build 26300. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened; `.106` has not been tried there.
+Tested with Japanese Windows 10 files on Windows 11 build 26300.10253. Earlier build `.106` ran on this PC. Version `.105` also ran on a second PC, where only the DOM Explorer of the developer tools opened; `.106` has not been tried there.
 
 ## Screenshot evidence
 
