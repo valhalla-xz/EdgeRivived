@@ -4,7 +4,7 @@
 
 Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240) next to the current Edge on Windows 11.
 
-**Status: the installer has not yet completed a full run.** The same corrections worked in the lab, applied to the running browser on one PC (build 26300, Japanese ISO). Here they are written to the files instead; so far only offline checks of that have passed. Other Windows builds and ISO languages are untested.
+**Status: works on two PCs with a Japanese ISO** (installation, restart, page display, links, closing and reopening). One of them runs Windows build 26300. Other Windows builds and ISO languages may not work.
 
 > This browser is from 2015 and gets no security updates. Do not sign in or enter personal data with it.
 
@@ -16,8 +16,10 @@ Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240
 
 ## Install
 
+Put the ISO in the same folder as `Install.ps1`. Any file name works: the script looks at the content. Then run this in that folder:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\Install.ps1 -IsoPath "D:\Win10_1507_x64.iso"
+powershell -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
 The script opens the ISO read-only with DISM, copies the needed files, applies `patches.json` to four of them on your PC, and builds and signs a package there.

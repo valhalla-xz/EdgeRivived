@@ -1,11 +1,12 @@
 ﻿<#
 EdgeRevived installer. Contains no Microsoft files: they are taken from YOUR Windows 10 version 1507 (build 10240, x64) ISO.
-  .\Install.ps1 -IsoPath D:\Win10_1507_x64.iso
-  .\Install.ps1 -WindowsFolder C:\mount\Windows      (an image that is already mounted)
+Put the ISO in the same folder as this script (any file name), then run:  .\Install.ps1
+Options for developers:
+  -WindowsFolder  Windows folder of an image that is already mounted, instead of an ISO
   -ToolFolder  folder with makeappx.exe, makepri.exe and signtool.exe (Windows SDK). Otherwise they are downloaded from Microsoft's NuGet package.
 #>
 [CmdletBinding()]
-param([string]$IsoPath, [string]$WindowsFolder, [string]$ToolFolder, [switch]$Continue, [string]$ForUser)
+param([string]$WindowsFolder, [string]$ToolFolder, [switch]$Continue, [string]$ForUser)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 . (Join-Path $PSScriptRoot 'src\System.ps1')
 $sdkVersion = '10.0.28000.3231'
@@ -16,7 +17,7 @@ function Stop-Setup([string]$Message) { Write-Host $Message -ForegroundColor Yel
 if ($PSVersionTable.PSVersion.Major -ne 5 -or -not [Environment]::Is64BitProcess -or -not (Test-Admin)) {
     # Start again: Windows PowerShell 5.1, 64-bit, elevated.
     $list = @('-NoExit', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-ForUser', [Security.Principal.WindowsIdentity]::GetCurrent().User.Value)
-    foreach ($n in 'IsoPath', 'WindowsFolder', 'ToolFolder') { $v = $PSBoundParameters[$n]; if ($v) { $list += "-$n", "`"$((Resolve-Path -LiteralPath $v).ProviderPath.TrimEnd('\'))`"" } }
+    foreach ($n in 'WindowsFolder', 'ToolFolder') { $v = $PSBoundParameters[$n]; if ($v) { $list += "-$n", "`"$((Resolve-Path -LiteralPath $v).ProviderPath.TrimEnd('\'))`"" } }
     Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -Verb RunAs -ArgumentList $list
     return
 }
@@ -42,32 +43,54 @@ function Get-Tools([string]$To) {
     }
 }
 
+# Runs -Do with the drive root of an ISO. An ISO that was not mounted before is closed again.
+function Use-Iso([string]$Iso, [scriptblock]$Do) {
+    $was = (Get-DiskImage -ImagePath $Iso).Attached
+    if (-not $was) { Mount-DiskImage -ImagePath $Iso -Access ReadOnly | Out-Null }
+    try { & $Do "$((Get-DiskImage -ImagePath $Iso | Get-Volume).DriveLetter):\" } finally { if (-not $was) { Dismount-DiskImage -ImagePath $Iso | Out-Null } }
+}
+
+# Looks at the content, not the name, of every ISO next to this script. Returns the first one with Windows 10 build 10240 x64.
+function Find-RtmIso([string]$Folder) {
+    $all = @(Get-ChildItem -LiteralPath $Folder -Filter *.iso -File | Sort-Object Name)
+    if (-not $all) { throw (T "ISO が見つかりません。Windows 10 バージョン1507（ビルド10240、x64）の ISO を、このフォルダーに置いてください: $Folder" "No ISO found. Put the Windows 10 version 1507 (build 10240, x64) ISO in this folder: $Folder") }
+    foreach ($i in $all) {
+        Write-Host ((T 'ISO を確認しています: ' 'Checking ISO: ') + $i.Name)
+        try {
+            $hit = Use-Iso $i.FullName { param($root)
+                foreach ($f in 'sources\install.wim', 'sources\install.esd', 'x64\sources\install.wim', 'x64\sources\install.esd') {
+                    if (-not (Test-Path -LiteralPath "$root$f")) { continue }
+                    foreach ($x in Get-WindowsImage -ImagePath "$root$f") {
+                        $d = Get-WindowsImage -ImagePath "$root$f" -Index $x.ImageIndex
+                        if ($d.Version -like '10.0.10240*' -and $d.Architecture -eq 9) { return [pscustomobject]@{ Iso = $i.FullName; File = $f; Index = $x.ImageIndex } }
+                    }
+                }
+            }
+        } catch { Write-Warning "$($i.Name): $($_.Exception.Message)"; continue }
+        if ($hit) { return $hit }
+    }
+    throw (T "フォルダー内の ISO（$($all.Count) 個）に、Windows 10 バージョン1507（ビルド10240、x64）のものがありません。" "None of the $($all.Count) ISO file(s) in the folder is Windows 10 version 1507 (build 10240) x64.")
+}
+
 # Opens the image read-only, runs -Do with its Windows folder, always closes it again.
-function Use-RtmImage([string]$Work, [scriptblock]$Do) {
+function Use-RtmImage($Source, [string]$Work, [scriptblock]$Do) {
     if ($WindowsFolder) { & $Do $WindowsFolder; return }
-    $iso = (Resolve-Path -LiteralPath $IsoPath).ProviderPath; $was = (Get-DiskImage -ImagePath $iso).Attached
-    if (-not $was) { Mount-DiskImage -ImagePath $iso -Access ReadOnly | Out-Null }
-    $mount = Join-Path $Work 'image'; $mounted = $false; $dism = "$env:WINDIR\System32\dism.exe"
-    try {
-        $letter = (Get-DiskImage -ImagePath $iso | Get-Volume).DriveLetter
-        $file = 'install.wim', 'install.esd' | ForEach-Object { "$letter`:\sources\$_"; "$letter`:\x64\sources\$_" } | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-        if (-not $file) { throw 'The ISO has no install.wim or install.esd.' }
-        $image = Get-WindowsImage -ImagePath $file | ForEach-Object { Get-WindowsImage -ImagePath $file -Index $_.ImageIndex } | Where-Object { $_.Version -like '10.0.10240*' -and $_.Architecture -eq 9 } | Select-Object -First 1
-        if (-not $image) { throw 'This ISO is not Windows 10 version 1507 (build 10240) x64.' }
-        $index = $image.ImageIndex
+    Use-Iso $Source.Iso { param($root)
+        $mount = Join-Path $Work 'image'; $mounted = $false; $dism = "$env:WINDIR\System32\dism.exe"; $file = "$root$($Source.File)"; $index = $Source.Index
         New-Item -ItemType Directory -Path $mount | Out-Null
-        if ($file -like '*.esd') {   # an ESD cannot be mounted: turn the one image into a WIM first
-            Write-Host (T 'install.esd を変換しています（数分かかります）' 'Converting install.esd (this takes some minutes)')
-            & $dism /Export-Image "/SourceImageFile:$file" "/SourceIndex:$index" "/DestinationImageFile:$Work\install.wim" /Compress:fast /English | Out-Null
-            if ($LASTEXITCODE) { throw "DISM export failed ($LASTEXITCODE)." }; $file = "$Work\install.wim"; $index = 1
+        try {
+            if ($file -like '*.esd') {   # an ESD cannot be mounted: turn the one image into a WIM first
+                Write-Host (T 'install.esd を変換しています（数分かかります）' 'Converting install.esd (this takes some minutes)')
+                & $dism /Export-Image "/SourceImageFile:$file" "/SourceIndex:$index" "/DestinationImageFile:$Work\install.wim" /Compress:fast /English | Out-Null
+                if ($LASTEXITCODE) { throw "DISM export failed ($LASTEXITCODE)." }; $file = "$Work\install.wim"; $index = 1
+            }
+            Write-Host (T 'DISM で ISO の中身を読み取り専用で開いています' 'Opening the image read-only with DISM')
+            & $dism /Mount-Image "/ImageFile:$file" "/Index:$index" "/MountDir:$mount" /ReadOnly /English | Out-Null
+            if ($LASTEXITCODE) { throw "DISM mount failed ($LASTEXITCODE)." }; $mounted = $true
+            & $Do (Join-Path $mount 'Windows')
+        } finally {
+            if ($mounted) { & $dism /Unmount-Image "/MountDir:$mount" /Discard /English | Out-Null; if ($LASTEXITCODE) { Write-Warning "DISM could not close $mount ($LASTEXITCODE). Run: dism /Cleanup-Mountpoints" } }
         }
-        Write-Host (T 'DISM で ISO の中身を読み取り専用で開いています' 'Opening the image read-only with DISM')
-        & $dism /Mount-Image "/ImageFile:$file" "/Index:$index" "/MountDir:$mount" /ReadOnly /English | Out-Null
-        if ($LASTEXITCODE) { throw "DISM mount failed ($LASTEXITCODE)." }; $mounted = $true
-        & $Do (Join-Path $mount 'Windows')
-    } finally {
-        if ($mounted) { & $dism /Unmount-Image "/MountDir:$mount" /Discard /English | Out-Null; if ($LASTEXITCODE) { Write-Warning "DISM could not close $mount ($LASTEXITCODE). Run: dism /Cleanup-Mountpoints" } }
-        if (-not $was) { Dismount-DiskImage -ImagePath $iso | Out-Null }
     }
 }
 
@@ -96,7 +119,6 @@ try {
         Complete-Setup $state; Read-Host (T 'Enter キーで閉じます' 'Press Enter to close') | Out-Null; return
     }
     # ---- checks: nothing is changed
-    if (-not $IsoPath -and -not $WindowsFolder) { $IsoPath = (Read-Host (T 'Windows 10 バージョン1507（ビルド10240、x64）の ISO の場所' 'Path of the Windows 10 version 1507 (build 10240, x64) ISO')).Trim('"') }
     if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Only x64 Windows is supported.' }
     $old = Read-State; if ($old) { throw (T "前回の導入（$($old.Stage)）が残っています。先に Uninstall.ps1 を実行してください。" "A previous setup ($($old.Stage)) is present. Run Uninstall.ps1 first.") }
     if (Get-Process MicrosoftEdge, MicrosoftEdgeCP, browser_broker -ErrorAction SilentlyContinue) { throw (T '旧 Edge が起動中です。閉じてからやり直してください。' 'The original Edge is running. Close it first.') }
@@ -105,6 +127,9 @@ try {
     . (Join-Path $PSScriptRoot 'src\Build.ps1'); [void](Get-HostOrdinalEdits)
     $build = "$([Environment]::OSVersion.Version.Build)"
     if ($build -notin $tested) { Write-Host (T "このWindowsのビルド $build では未確認です。動かない可能性があります。" "Windows build $build has not been tested. It may not work.") -ForegroundColor Yellow }
+
+    $source = if (-not $WindowsFolder) { Find-RtmIso $PSScriptRoot }
+    if ($source) { Write-Host ((T '使用する ISO: ' 'Using ISO: ') + (Split-Path $source.Iso -Leaf)) }
 
     Write-Host (T @'
 この PC に次の変更をします。Uninstall.ps1 で元に戻せます。
@@ -132,7 +157,7 @@ This PC will be changed as follows. Uninstall.ps1 undoes it.
     New-Item -ItemType Directory -Path $tools, $out | Out-Null
     Get-Tools $tools
     $built = $null
-    Use-RtmImage $work { param($win) Write-Host (T 'パッケージを組み立てています' 'Building the package'); $script:built = New-EdgePackage $win (Join-Path $work 'build') $tools $script:Publisher $user }
+    Use-RtmImage $source $work { param($win) Write-Host (T 'パッケージを組み立てています' 'Building the package'); $script:built = New-EdgePackage $win (Join-Path $work 'build') $tools $script:Publisher $user }
     $built = $script:built; $state.Family = $built.Family; $state.PackageSid = $built.PackageSid; $state.Language = $built.Language
     $cert = New-SelfSignedCertificate -Type Custom -Subject $script:Publisher -KeyUsage DigitalSignature -KeyExportPolicy NonExportable -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddYears(5) -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
     $state.Thumbprint = $cert.Thumbprint; Save-State $state
