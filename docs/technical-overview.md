@@ -40,8 +40,8 @@ An `NdrOleFree` argument of `0x3` is suspicious in this context, but an argument
 1. Decode the exact interface procedure format and parameter attributes for the observed factory operation.
 2. Capture the marshalled and unmarshalled argument values, their lengths, and ownership/free annotations on both sides.
 3. Compare the relevant RTM proxy/stub and runtime behavior against the current stack in a controlled, reversible test.
-4. Confirm a successful no-page startup milestone before testing navigation or broader functionality.
+4. Reproduce the successful no-page startup and window rendering milestone, then compare later navigation behavior.
 
 ## Limits
 
-This is an experimental compatibility investigation, not a supported port. The original browser window has been captured rendering, but navigation still crashes; a stable session, successful page load, or safe coexistence with all Windows 11 components has not been demonstrated. The repository intentionally contains no install, signing, registry, ACL, or system-configuration scripts.
+This is an experimental compatibility investigation, not a supported port. The original browser window has been captured rendering, but navigation still crashes; a stable session, successful page load, or safe coexistence with all Windows 11 components has not been demonstrated. The repository contains experimental installer tooling under `installer/`; the compatibility documents intentionally provide no ready-to-run setup procedure or raw traces/dumps.

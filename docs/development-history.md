@@ -463,7 +463,7 @@
 
 - The RTM RPC-runtime test did not establish that the runtime loaded.
 
-- The original browser has not been demonstrated to render a page successfully.
+- The original browser window and basic UI have been captured rendering successfully. External page rendering and a stable session remain unverified.
 
 ### 11.3 What remains unknown
 

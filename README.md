@@ -31,7 +31,7 @@ Japanese versions: [README_JA.md](README_JA.md)
 
 ## Scope and safety
 
-This repository contains documentation only. It intentionally excludes Microsoft binaries, extracted operating-system files, package images, signing material, installation scripts, registry/ACL modification scripts, and raw traces or dumps. Testing has involved non-default developer and compatibility settings on a Windows host; the documents do not provide a ready-to-run setup procedure. Do not treat this work as a supported configuration or deploy it on a production machine.
+This repository includes project documentation and an experimental installer toolchain under `installer/`. It intentionally excludes Microsoft binaries, extracted operating-system files, package images, signing material, and raw traces or dumps. Testing has involved non-default developer and compatibility settings on a Windows host; the compatibility documents do not provide a ready-to-run setup procedure. Do not treat this work as a supported configuration or deploy it on a production machine.
 
 ## License
 
