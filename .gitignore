@@ -1,0 +1,23 @@
+# Never commit Microsoft files, packages, certificates, dumps or logs.
+*.dll
+*.exe
+*.winmd
+*.xbf
+*.pri
+*.msix
+*.appx
+*.nupkg
+*.iso
+*.wim
+*.esd
+*.cer
+*.pfx
+*.pvk
+*.dmp
+*.mdmp
+*.etl
+*.log
+*.obj
+*.pdb
+EdgeRevived-report*.txt
+__pycache__/

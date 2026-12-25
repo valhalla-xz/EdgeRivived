@@ -1,0 +1,118 @@
+{
+ "comment": "Positions and new bytes only. Applied on the user's PC to files taken from their own Windows 10 build 10240 ISO.",
+ "files": {
+  "eModel.dll": {
+   "file": "SystemApps\\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\\eModel.dll",
+   "sha256": "120564FC113160AB6A5947E6B0378D8568F9CF98A9AF39E2D3B95E21AD9DA4A7",
+   "edits": [
+    {
+     "rva": "0x67d10",
+     "bytes": "e8ebc84e0090",
+     "why": "show content visuals through a shared visual"
+    },
+    {
+     "rva": "0xe5624",
+     "bytes": "e817f04600909090",
+     "why": "matching removal"
+    },
+    {
+     "rva": "0xe5652",
+     "bytes": "e809f0460090909090",
+     "why": "matching removal of the previous visual"
+    },
+    {
+     "rva": "0xaa4d4",
+     "bytes": "909090909090",
+     "why": "a refused DetachInputQueues must not end the browser"
+    },
+    {
+     "rva": "0xaa570",
+     "bytes": "909090909090",
+     "why": "a refused ReattachInputQueues must not end the browser"
+    }
+   ],
+   "codeSection": {
+    "name": ".edgerv",
+    "rva": "0x554000",
+    "bytes": "48895c2410488974241848897c2420554154415541564157488bec4883ec5033ff488d05d88f02000f1f00488945304d8be1488b5d30458be8488b014c8bfa48897dd84c8bf148897de048897d3048897de848897dd04c8b908000000041ffd241b9024000808bf0413bc10f85700200008b43088d4f08ffc0894308488d430cc70001000000488d40044883e90175f04533c0488d5330488b0a4885c9740fffc749ffc04883c2184983f8207ce983ff207508418bc1e926020000498b8ec0feffff4c8d45d8c745f058614bd1488d55f0b8fac30000668945f4b8ce4b0000668945f6c645f89cc645f91fc645fab6c645fb1dc645fc86c645fd65c645feeac645ffb0488b014c8b0841ffd189430c85c00f8880010000488b03488d55e0488d4df0ffd089431085c00f8868010000488b4dd84c8d4530c745f03916dee8488d55f0b831430000668945f4b8264b0000668945f6c645f8bcc645f95fc645fa6ac645fb32c645fc1dc645fd34c645fe7ac645ff85488b014c8b88d800000041ffd189431485c00f880b010000488b4dd84c8d45e8488b5530488b014c8b88e000000041ffd189431885c00f88e7000000488b4de04c8d4dd0488b55e84c8d45f0c745f04cd0cdeab87e110000668945f4b8174e0000668945f6c645f888c645f9f4c645fad1c645fbb1c645fc2bc645fd0ec645fe3dc645ff89488b014c8b90e800000041ffd289431c85c00f8886000000488b4dd0498bd7488b014c8b401841ffd089432085c0786e498b064d8bcc488b5530458bc5498bce4c8b908000000041ffd289432485c0784d4863c7488d0c40488b45304c897ccb30488944cb38488b45d0488944cb40488b4de048c745300000000048c745d000000000488b01488b5018ffd2488b4dd8894328488b01488b5018ffd233f6488b4dd04885c97409488b01488b5010ffd2488b4d304885c97409488b01488b5010ffd2488b4de04885c97409488b01488b5010ffd2488b4dd84885c97409488b01488b5010ffd28bc64c8d5c2450498b5b38498b7340498b7b48498be3415f415e415d415c5dc3cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc48895c2408488974241855574156488bec4883ec30488d05e48b02000f1f004533c048894528488bf94c8b5d284533d248c74528000000004d8d4b30498b01483bc2741041ffc049ffc24983c1184983fa207ce84885d20f84df0000004183f8200f84d50000004963c0488d0c40498b5ccb38498b74cb40488bd349c744cb3000000000488bcf488b074c8b808800000041ffd0488b0e33d2448bf04c8b4118488bce41ffd0488b8fc0feffff4c8d4528c745f058614bd1488d55f0b8fac30000668945f4b8ce4b0000668945f6c645f89cc645f91fc645fab6c645fb1dc645fc86c645fd65c645feeac645ffb0488b014c8b0841ffd185c0781f488b4d28488b01488b5018ffd2488b4d284885c97409488b01488b5010ffd2488b06488bce488b5010ffd24885db740c488b03488bcb488b5010ffd2418bc6eb0d488b014c8b808800000041ffd0488b5c2450488b7424604883c430415e5f5dc3cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc4883ec28488d052d11b1ff488905ee890200e8e9f9ffff8bf8b3014883c428c3cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc488bd3488bcee9b5fdffffcccccccccccccccccccccccccccccccccccccccccc488b5550488bcee994fdffffcccccccccccccccccccccccccccccccccccccccc011f0c001f7413001f6412001f3411001f9218f016e014d012c010500115080015640c0015340a0015520ee00c700b500104010004420000",
+    "functions": [
+     [
+      "0x554000",
+      "0x5542ff",
+      "0x554680"
+     ],
+     [
+      "0x554400",
+      "0x55455c",
+      "0x55469c"
+     ],
+     [
+      "0x554600",
+      "0x554620",
+      "0x5546b0"
+     ]
+    ]
+   },
+   "dataSection": {
+    "name": ".edgerw",
+    "rva": "0x57d000",
+    "size": 4096
+   }
+  },
+  "MicrosoftEdge.exe": {
+   "file": "SystemApps\\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\\MicrosoftEdge.exe",
+   "sha256": "90F2D7FC129729F4E7218A2AF0BFE6DE6D0151FB74D890FBFA1BCE0E09CFEF4F",
+   "edits": [
+    {
+     "rva": "0x8e68e",
+     "bytes": "40",
+     "why": "CloseRequest: add_CloseRequested is slot 8 now"
+    },
+    {
+     "rva": "0x124f77",
+     "bytes": "40",
+     "why": "same, developer tools page"
+    }
+   ]
+  },
+  "iertutil.dll": {
+   "file": "System32\\iertutil.dll",
+   "sha256": "C71957ED83329F6D2E0C200E4B6DD5DADC5A110B4205F0012F1EED41D3C27423",
+   "edits": [
+    {
+     "rva": "0x2aaa",
+     "bytes": "48",
+     "why": "RestrictedAppContainer factory: Open is slot 9 now (8 is a delete)"
+    },
+    {
+     "rva": "0x2942",
+     "bytes": "e8b936370090909090",
+     "why": "RestrictedAppContainer launch takes two more arguments now"
+    }
+   ],
+   "codeSection": {
+    "name": ".edgerv",
+    "rva": "0x376000",
+    "bytes": "4883ec38488d45b848894424204533c04533c9488bcfffd34883c438c30000000104010004620000",
+    "functions": [
+     [
+      "0x376000",
+      "0x37601d",
+      "0x376020"
+     ]
+    ]
+   }
+  },
+  "browserbroker.dll": {
+   "file": "System32\\browserbroker.dll",
+   "sha256": "A74F684FA59E5C60FD0EDBB9C2C5C5E6B9ABB486F16FEDF18BC085B9F3491D9F",
+   "edits": [
+    {
+     "rva": "0x3af6",
+     "bytes": "33d2488d442440488950f8488950f0488950e8488940e048c700fe000000488b48084c8d48204533c09090909090",
+     "why": "RtlQueryPackageClaims has an eighth argument now; pass null"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,52 @@
+# EdgeRevived installer (experimental)
+
+[日本語](README_JA.md)
+
+Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240) next to the current Edge on Windows 11.
+
+**Status: the installer has not yet completed a full run.** The same corrections worked in the lab, applied to the running browser on one PC (build 26300, Japanese ISO). Here they are written to the files instead; so far only offline checks of that have passed. Other Windows builds and ISO languages are untested.
+
+> This browser is from 2015 and gets no security updates. Do not sign in or enter personal data with it.
+
+## You need
+
+- Windows 11 x64, an administrator account, Smart App Control off
+- Your own Windows 10 version 1507 (build 10240.16384) x64 ISO. This repository contains no Microsoft files and cannot provide one. The ISO language becomes the browser language.
+- Internet access for Microsoft's SDK Build Tools (about 21 MB from nuget.org), or `-ToolFolder` with an installed Windows SDK
+
+## Install
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Install.ps1 -IsoPath "D:\Win10_1507_x64.iso"
+```
+
+The script opens the ISO read-only with DISM, copies the needed files, applies `patches.json` to four of them on your PC, and builds and signs a package there.
+
+## What it changes on the PC
+
+1. Trusts one certificate made on your PC (Local Computer, Trusted People). The private key is deleted right after signing.
+2. Turns on `DevOverrideEnable`. This is machine-wide: apps may load private DLLs, which weakens a protection against replaced DLLs. **Needs one restart**; you are asked first. A scheduled task continues setup after you sign in and removes itself.
+3. Adds this package alone to the launch permission of the old Edge broker.
+4. Keeps crash dumps of the old Edge on your PC only.
+
+It does not replace system files, the current Edge, or your default browser.
+
+## Uninstall
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Uninstall.ps1
+```
+
+Undoes the changes above from the record made during installation. Browser data is removed; crash dumps are kept until you delete them.
+
+## Reporting a problem
+
+Run `Report.ps1`, read the text file it puts on the desktop, and paste it into a GitHub issue. Nothing is sent automatically. Do not attach `.dmp` files: they can contain what you browsed.
+
+## Known problems
+
+Developer tools crash. Many current sites do not display fully. HTTPS pages can be slow.
+
+## For developers
+
+`dev/make_patches.py` compiles `src/VisualBridge.c` and writes `patches.json` (positions and new bytes only). `dev/Test-Patches.ps1` and `dev/Test-Scripts.ps1` are checks that change nothing on the PC.

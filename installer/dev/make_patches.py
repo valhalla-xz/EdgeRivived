@@ -1,0 +1,122 @@
+"""Developer tool: compile src/VisualBridge.c and write patches.json.
+
+patches.json holds only positions, new bytes and code written for this project. It never holds bytes read from a
+Microsoft file. The RTM files are opened only to check sizes and section layout.
+usage: python -I make_patches.py <RTM Windows folder> <cl.exe> <work folder>
+"""
+import hashlib, json, os, struct, subprocess, sys
+win, cl, work = sys.argv[1:4]
+here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(here)
+APP = 'SystemApps/Microsoft.MicrosoftEdge_8wekyb3d8bbwe/'
+
+def pe(path):
+    d = open(os.path.join(win, path), 'rb').read(); p = struct.unpack_from('<I', d, 60)[0]
+    n = struct.unpack_from('<H', d, p + 6)[0]; o = p + 24 + struct.unpack_from('<H', d, p + 20)[0]
+    secs = [struct.unpack_from('<4I', d, o + 40 * i + 8) for i in range(n)]
+    image = struct.unpack_from('<I', d, p + 80)[0]
+    return d, secs, image, struct.unpack_from('<2I', d, p + 24 + 112 + 24)
+
+def compile_bridge():
+    """-> {name: (code, [(begin, end, unwind bytes)])}; every relocation that is not unwind data is an error."""
+    obj = os.path.join(work, 'VisualBridge.obj')
+    subprocess.run([cl, '-nologo', '-c', '-O1', '-GS-', '-Zl', '-Fo' + obj, os.path.join(root, 'src', 'VisualBridge.c')], check=True)
+    d = open(obj, 'rb').read(); n, = struct.unpack_from('<H', d, 2); symoff, nsym = struct.unpack_from('<2I', d, 8)
+    sec = []
+    for i in range(n):
+        o = 20 + 40 * i; size, raw, rel = struct.unpack_from('<3I', d, o + 16); nrel, = struct.unpack_from('<H', d, o + 32)
+        sec.append((d[o:o + 8].rstrip(b'\0'), d[raw:raw + size] if raw else b'', [struct.unpack_from('<IIH', d, rel + 10 * j) for j in range(nrel)]))
+    strings = symoff + 18 * nsym
+    def sym(i):
+        o = symoff + 18 * i; v, s = struct.unpack_from('<Ih', d, o + 8)
+        name = d[strings + struct.unpack_from('<I', d, o + 4)[0]:].split(b'\0')[0] if d[o:o + 4] == bytes(4) else d[o:o + 8].rstrip(b'\0')
+        return name.decode(), v, s
+    out = {}
+    i = 0
+    while i < nsym:
+        name, v, s = sym(i)
+        if name in ('bridge_add', 'bridge_remove'): out[name] = [s, v, []]
+        i += 1 + d[symoff + 18 * i + 17]
+    for nm, body, rel in sec:
+        if nm != b'.pdata': continue
+        rel = {r[0]: r[1] for r in rel}
+        for o in range(0, len(body), 12):
+            b, e, u = struct.unpack_from('<3I', body, o)
+            _, bv, bs = sym(rel[o]); _, uv, us = sym(rel[o + 8]); _, ev, es = sym(rel[o + 4])
+            x = sec[us - 1]; at = uv + u; flags, cnt = x[1][at] >> 3, x[1][at + 2]
+            if flags: raise SystemExit('chained unwind data or handler: not supported')
+            for f in out.values():
+                if f[0] == bs: f[2].append((bv + b - f[1], ev + e - f[1], x[1][at:at + 4 + 2 * (cnt + cnt % 2)]))
+    res = {}
+    for name, (s, v, un) in out.items():
+        if sec[s - 1][2]: raise SystemExit('relocation inside ' + name)
+        res[name] = (sec[s - 1][1][v:], un)
+        if not un: raise SystemExit('no unwind data for ' + name)
+    return res
+
+r32 = lambda frm, to: struct.pack('<i', to - (frm + 4))
+def call(at, to): return b'\xe8' + r32(at + 1, to)
+def jmp(at, to): return b'\xe9' + r32(at + 1, to)
+
+def finish(path, name, edits, code=None, funcs=(), data=0):
+    d, secs, image, exc = pe(path)
+    e = {'file': path.replace('/', '\\'), 'sha256': hashlib.sha256(d).hexdigest().upper(), 'edits': [{'rva': '0x%x' % r, 'bytes': b.hex(), 'why': w} for r, b, w in edits]}
+    if code is not None:
+        code = bytearray(code); table = []
+        for b, en, u in funcs:
+            while len(code) % 4: code.append(0)
+            table.append([image + b, image + en, image + len(code)]); code += u
+        e['codeSection'] = {'name': '.edgerv', 'rva': '0x%x' % image, 'bytes': code.hex(), 'functions': [['0x%x' % v for v in t] for t in table]}
+        if data:   # the patcher places the copied exception table after the code; the data section follows on the next page
+            size = (len(code) + 15 & ~15) + exc[1] + 12 * len(table)
+            if image + (size + 0xfff & ~0xfff) != DATA: raise SystemExit('data section must be at 0x%x' % (image + (size + 0xfff & ~0xfff)))
+            e['dataSection'] = {'name': '.edgerw', 'rva': '0x%x' % DATA, 'size': data}
+    return name, e
+
+br = compile_bridge()
+MAGIC = b'\x48\xb8' + struct.pack('<Q', 0x1122334455667788)
+IMG = pe(APP + 'eModel.dll')[2]
+exc = pe(APP + 'eModel.dll')[3]
+def emodel_code(DATA):
+    code = bytearray(b'\xcc' * 0x680); fn = []
+    for name, at in (('bridge_add', 0), ('bridge_remove', 0x400)):
+        c, un = br[name]
+        if c.count(MAGIC) != 1 or len(c) > (0x400 if at == 0 else 0x200): raise SystemExit('unexpected code for ' + name)
+        i = c.index(MAGIC); c = c[:i] + b'\x48\x8d\x05' + r32(IMG + at + i + 3, DATA) + b'\x0f\x1f\x00' + c[i + 10:]   # lea rax,[state]; nop
+        code[at:at + len(c)] = c; fn += [(at + b, at + e, u) for b, e, u in un]
+    t = 0x600; b = b'\x48\x83\xec\x28'                                              # sub rsp,28h
+    b += b'\x48\x8d\x05' + r32(IMG + t + len(b) + 3, 0x65738)                        # lea rax,[eModel's per-thread legacy device getter]
+    b += b'\x48\x89\x05' + r32(IMG + t + len(b) + 3, DATA)                           # mov [state],rax
+    b += call(IMG + t + len(b), IMG) + b'\x8b\xf8\xb3\x01\x48\x83\xc4\x28\xc3'       # call bridge_add; mov edi,eax; mov bl,1; add rsp,28h; ret
+    code[t:t + len(b)] = b; fn.append((t, t + len(b), bytes.fromhex('0104010004420000')))
+    t = 0x640; b = b'\x48\x8b\xd3\x48\x8b\xce'; b += jmp(IMG + t + len(b), IMG + 0x400); code[t:t + len(b)] = b      # rdx=rbx, rcx=rsi
+    t = 0x660; b = b'\x48\x8b\x55\x50\x48\x8b\xce'; b += jmp(IMG + t + len(b), IMG + 0x400); code[t:t + len(b)] = b  # rdx=[rbp+50h], rcx=rsi
+    return code, fn
+code, fn = emodel_code(IMG + 0x1000)
+size = len(code) + sum(len(u) + 4 for *_, u in fn); DATA = IMG + ((size + 15 & ~15) + exc[1] + 12 * len(fn) + 0xfff & ~0xfff)
+code, fn = emodel_code(DATA)
+nop = lambda n: b'\x90' * n
+files = dict([
+ finish(APP + 'eModel.dll', 'eModel.dll', [
+  (0x67d10, call(0x67d10, IMG + 0x600) + nop(1), 'show content visuals through a shared visual'),
+  (0xe5624, call(0xe5624, IMG + 0x640) + nop(3), 'matching removal'),
+  (0xe5652, call(0xe5652, IMG + 0x660) + nop(4), 'matching removal of the previous visual'),
+  (0xaa4d4, nop(6), 'a refused DetachInputQueues must not end the browser'),
+  (0xaa570, nop(6), 'a refused ReattachInputQueues must not end the browser')], code, fn, 0x1000),
+ finish(APP + 'MicrosoftEdge.exe', 'MicrosoftEdge.exe', [
+  (0x8e68e, b'\x40', 'CloseRequest: add_CloseRequested is slot 8 now'),
+  (0x124f77, b'\x40', 'same, developer tools page')]),
+])
+IMG2 = pe('System32/iertutil.dll')[2]
+# sub rsp,38h; lea rax,[rbp-48h]; mov [rsp+20h],rax; xor r8d,r8d; xor r9d,r9d; mov rcx,rdi; call rbx; add rsp,38h; ret
+launch = bytes.fromhex('4883ec38488d45b848894424204533c04533c9488bcfffd34883c438c3')
+files.update([
+ finish('System32/iertutil.dll', 'iertutil.dll', [
+  (0x2aaa, b'\x48', 'RestrictedAppContainer factory: Open is slot 9 now (8 is a delete)'),
+  (0x2942, call(0x2942, IMG2) + nop(4), 'RestrictedAppContainer launch takes two more arguments now')], launch, [(0, len(launch), bytes.fromhex('0104010004620000'))]),
+ finish('System32/browserbroker.dll', 'browserbroker.dll', [
+  # xor edx,edx; lea rax,[rsp+40h]; [rax-8],[rax-10h],[rax-18h]=0; [rax-20h]=rax; [rax]=0FEh; rcx=[rax+8]; lea r9,[rax+20h]; xor r8d,r8d
+  (0x3af6, bytes.fromhex('33d2488d442440488950f8488950f0488950e8488940e048c700fe000000488b48084c8d48204533c0') + nop(5), 'RtlQueryPackageClaims has an eighth argument now; pass null')]),
+])
+json.dump({'comment': 'Positions and new bytes only. Applied on the user\'s PC to files taken from their own Windows 10 build 10240 ISO.', 'files': files},
+          open(os.path.join(root, 'patches.json'), 'w', newline='\n'), indent=1)
+print('ok', {k: v['sha256'][:8] for k, v in files.items()}, 'data 0x%x' % DATA)
