@@ -1,16 +1,32 @@
 # EdgeRevived
 
-**調査プロジェクト**
+[English](README.md)
 
-本プロジェクトは、Windows 10 RTM 世代の Microsoft EdgeHTML ブラウザーを、現行の Windows 11 上で動作させられるか調査します。対象は元の `MicrosoftEdge.exe` と BrowserBroker などのプラットフォーム連携です。Chromium 版 Microsoft Edge、WebView による代替、ブラウザーの再実装は対象外です。
+**2015年の元の Microsoft Edge を、EdgeHTML エンジンのまま Windows 11 で動かします。**
+
+Windows 10 バージョン1507の `MicrosoftEdge.exe` そのものです。Chromium 版 Edge、WebView、仮想マシン、作り直しではありません。このリポジトリに Microsoft のファイルは含まれません。自分で用意した Windows 10 の ISO から、インストーラーがその PC でパッケージを組み立てます。
+
+> セキュリティ更新のないブラウザーを使った実験です。ログインや個人情報の入力には使わないでください。
 
 ## 現状
 
-旧版実行ファイルはパッケージ化した試験環境でアクティブ化でき、BrowserBroker の COM/RPC 経路まで調査が進んでいます。現時点の証拠では、Broker 側で現行 RPC ランタイムがパラメーターをマーシャリング解除・解放する際に失敗しています。クライアント側の OLE Automation DLL を差し替えても解消しませんでした。元のブラウザーウィンドウが描画される様子は撮影できましたが、ページ遷移時にはクラッシュし、安定したセッションやページ読み込みは確認できていません。
+| | |
+| --- | --- |
+| 動くもの | 起動、終了、再起動、ローカルと外部のページ、スクロール、リンク、入力欄、タブ |
+| 分かっている問題 | 開発者ツールの中身が真っ白。起動中はタスクマネージャーが終了する。後ろにあるときは、ページ部分をクリックしても前面に出ない（タブや上のバーのクリックなら出る）。最近のサイトの多くは完全には表示できない。 |
+| 確認した環境 | Windows ビルド26300と日本語版 ISO。以前のバージョンは2台目の PC でも動作。 |
 
-## ウィンドウ描画のスクリーンショット
+## 試すには
 
-以下では、元の EdgeHTML ブラウザーウィンドウが表示され、基本的な UI が描画されています。一方、ページ遷移時にはクラッシュするため、安定したブラウザーセッションや外部ページの読み込み成功は示していません。
+必要なもの、PC に加える変更、元に戻す方法は、[インストーラーの説明](installer/README_JA.md)にあります。
+
+## 仕組み
+
+2015年のブラウザーに必要な機能の多くは今も Windows 11 にありますが、非公開の部分の一部が変わっています。インストーラーは、世代の合うライブラリをこのパッケージ専用に置き、5つのファイルを直します。足りない引数、ずれた関数の位置と番号、変わった識別子、新旧の描画のつなぎ方、クリックの扱いです。
+
+それぞれの修正は[移植の仕組み](docs/technical-overview_JA.md)で説明しています。
+
+## スクリーンショット
 
 ![EdgeHTML RTM ブラウザーのスタート画面](docs/images/edgehtml-start-page.jpeg)
 
@@ -22,21 +38,14 @@
 
 ## ドキュメント
 
-- [調査レポート](docs/research-report_JA.md) — 個人情報を除いた結果と限界
-- [開発経過](docs/development-history_JA.md) — 詳細な時系列、試験、解釈
-- [技術解説](docs/technical-overview_JA.md) — 構成要素、起動経路、RPC
-- [調査メモ](next-diagnostic_JA.md) — 現状の短い引き継ぎ
+- [移植の仕組み](docs/technical-overview_JA.md)：技術的な解説
+- [調査レポート](docs/research-report_JA.md)：結果、訂正した結論、限界
+- [残っている問題](next-diagnostic_JA.md)：次に調べること
+- [開発経過](docs/development-history_JA.md)：長い調査記録
 
-English versions:
+## 含めていないもの
 
-- [Research report](docs/research-report.md)
-- [Development history](docs/development-history.md)
-- [Technical overview](docs/technical-overview.md)
-- [Diagnostic handoff](next-diagnostic.md)
-
-## 範囲と安全性
-
-このリポジトリにはプロジェクト文書と、`installer/` 配下の実験的なインストーラーを含めます。インストーラーはまだ最後まで動作していません。同じ補正は Windows 11 ビルド26300の日本語版 ISO を使った1台の試験 PC で、起動中のブラウザーに適用した際には動作しましたが、インストーラー自体で確認できているのはオフライン検査までです。ほかの Windows ビルドや ISO 言語は未確認です。Microsoft のバイナリ、OS から抽出したファイル、パッケージイメージ、署名関連ファイル、生のトレースやダンプは含めません。本作業をサポート対象の構成とみなしたり、本番機へ導入したりしないでください。
+Microsoft のプログラム、Windows から取り出したファイル、パッケージ、証明書、生のトレースやダンプは含めていません。
 
 ## ライセンス
 

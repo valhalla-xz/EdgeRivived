@@ -18,22 +18,34 @@ namespace EdgeRevived { public static class Exports {
     } } }
 '@
 }
-# Ordinal-only imports of the 2015 eModel.dll. The numbers differ between Windows builds, so they are read from this PC.
+# Ordinal-only imports of the 2015 files. The numbers differ between Windows builds, so they are read from this PC.
 $script:HostOrdinals = @(
-    @{ Rva = '0x2ec370'; Dll = 'windows.storage.dll'; Name = 'ILFindLastID' },
-    @{ Rva = '0x42fd20'; Dll = 'windows.storage.dll'; Name = 'ILFindLastID' },
-    @{ Rva = '0x42b318'; Dll = 'dcomp.dll'; Name = 'DCompositionCreateDevice2' })
-function Get-HostOrdinalEdits {
-    foreach ($o in $script:HostOrdinals) {
+    @{ File = 'eModel.dll'; Rva = '0x2ec370'; Dll = 'windows.storage.dll'; Name = 'ILFindLastID' },
+    @{ File = 'eModel.dll'; Rva = '0x42fd20'; Dll = 'windows.storage.dll'; Name = 'ILFindLastID' },
+    @{ File = 'eModel.dll'; Rva = '0x42b318'; Dll = 'dcomp.dll'; Name = 'DCompositionCreateDevice2' },
+    @{ File = 'F12AppFrame2.dll'; Rva = '0x31680'; Dll = 'dcomp.dll'; Name = 'DCompositionCreateDevice2' },
+    @{ File = 'F12AppFrame2.dll'; Rva = '0x40ce0'; Dll = 'dcomp.dll'; Name = 'DCompositionCreateDevice2' })
+# Private title bar interface: same method positions, new identifier. Without it Windows treats the whole tab row as a drag area.
+$script:TitleBarIid = @{ Rva = '0x323258'; Old = 'a3aa412f-d204-4295-b7c9-42792a159251'; New = '6e470d39-e79f-453c-92ef-6310edefd440' }
+function Test-FileHasGuid([string]$Path, [guid]$Id) {
+    $l = [Text.Encoding]::GetEncoding(28591); $l.GetString([IO.File]::ReadAllBytes($Path)).IndexOf($l.GetString($Id.ToByteArray()), [StringComparison]::Ordinal) -ge 0
+}
+function Get-HostEdits([string]$File) {
+    if ($File -eq 'MicrosoftEdge.exe') {
+        $dll = Join-Path $env:WINDIR 'System32\twinapi.appcore.dll'
+        if (Test-FileHasGuid $dll $script:TitleBarIid.New) { New-Object EdgeRevived.Edit -Property @{ Rva = [Convert]::ToUInt32($script:TitleBarIid.Rva, 16); Bytes = ([guid]$script:TitleBarIid.New).ToByteArray() } }
+        elseif (-not (Test-FileHasGuid $dll $script:TitleBarIid.Old)) { Write-Warning 'Tabs may not respond to the mouse on this Windows build.' }
+    }
+    foreach ($o in $script:HostOrdinals | Where-Object { $_.File -eq $File }) {
         $n = [EdgeRevived.Exports]::Ordinal((Join-Path $env:WINDIR "System32\$($o.Dll)"), $o.Name)
         if ($n -le 0 -or $n -gt 0xffff) { throw "$($o.Dll) on this PC has no $($o.Name). This Windows build is not supported." }
         New-Object EdgeRevived.Edit -Property @{ Rva = [Convert]::ToUInt32($o.Rva, 16); Bytes = [BitConverter]::GetBytes([uint16]$n) }
     }
 }
-function Convert-RtmFile([string]$Source, [string]$Destination, $Spec, [switch]$HostOrdinals) {
+function Convert-RtmFile([string]$Source, [string]$Destination, $Spec) {
     $u = { param($s) [Convert]::ToUInt32($s, 16) }
     $edits = @($Spec.edits | ForEach-Object { New-Object EdgeRevived.Edit -Property @{ Rva = (& $u $_.rva); Bytes = [EdgeRevived.Patcher]::Hex($_.bytes) } })
-    if ($HostOrdinals) { $edits += @(Get-HostOrdinalEdits) }
+    $edits += @(Get-HostEdits (Split-Path $Source -Leaf))
     $code = $null; $fn = [uint32[]]@(); $cn = ''; $cr = 0; $dn = ''; $dr = 0; $ds = 0
     if ($Spec.codeSection) {
         $cn = $Spec.codeSection.name; $cr = & $u $Spec.codeSection.rva; $code = [EdgeRevived.Patcher]::Hex($Spec.codeSection.bytes)

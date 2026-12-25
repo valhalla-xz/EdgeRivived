@@ -1,7 +1,8 @@
 # Development history: investigation log and technical narrative
 
-> This is the long-form, sanitized history of the project. It explains the branches of investigation, what each experiment established, and why the current blocker matters. It is not a setup guide or a transcript of commands.
+> This is the long-form, sanitized history of the project. It explains the branches of investigation and what each experiment established. It is not a setup guide or a transcript of commands.
 >
+> **Sections 1 to 17 and "Latest progress" were written before the browser worked.** They are kept as a record, and some of their conclusions turned out to be wrong. The outcome is in [section 18](#18-outcome-the-browser-works). For how the port works, read the [technical overview](technical-overview.md).
 
 ## 1. Project goal and boundaries
 
@@ -433,7 +434,7 @@
 
 - A restoration helper later verified the AppID owner as SYSTEM while leaving DACL and launch permission data unchanged.
 
-- This history is why the published report remains descriptive about privileged host changes. The repository now also includes a separate experimental installer under `installer/`; it has not completed a full run, and its status and limits are documented there.
+- This history is why the published report remains descriptive about privileged host changes. The repository now also includes a separate experimental installer under `installer/`; its status and limits are documented there.
 
 ## 11. Current interpretation
 
@@ -525,7 +526,7 @@
 
 - No Microsoft executable, DLL, manifest, resource package, or operating-system image is included.
 
-- The current repository includes an experimental package installer under `installer/`, with certificate, registry, and launch-permission operations. It has not completed a full run; the same corrections worked when applied to the running browser on one test PC, while the installer itself has only passed offline checks.
+- The current repository includes an experimental package installer under `installer/`, with certificate, registry, and launch-permission operations. Its tested state is in the [installer README](../installer/README.md).
 
 - No raw trace, dump, event export, or host-specific command transcript is included.
 
@@ -605,7 +606,7 @@
 
 - Which later services are required after the BrowserBroker factory call?
 
-## 17. Final status
+## 17. Status before the breakthrough
 
 - The project has mapped a sequence of startup barriers instead of a single missing-file problem.
 
@@ -650,3 +651,23 @@ An unhandled fail-fast in the second content process led to a dump of `ServiceUI
 
 The debugger observed one content process at a time. The first and second child can behave differently. A logging race caused early cleanup in an earlier run and was corrected. Package and permission restoration succeeded after the final comparison. Firewall profiles stayed enabled throughout.
 
+## 18. Outcome: the browser works
+
+On 25 December 2026 the original browser rendered its first pages on Windows 11, and later that day it ran from an installer without a debugger. The [technical overview](technical-overview.md) explains each correction; this is the order in which things happened.
+
+1. **Broker crash solved.** Watching the argument slot in memory showed that `RtlQueryPackageClaims` wrote into it. It reads an eighth argument that the 2015 broker does not pass. This replaces the RPC contract theory in sections 7, 11 and 16.
+2. **Self-closing solved.** The browser had been calling "close" where it meant "tell me when the user closes".
+3. **Page processes started.** Function numbers, the container interface and the missing capabilities were corrected one after another.
+4. **White page solved.** The page was alive but not attached to the window. A test program without Edge reproduced the refusal and was used to find the shared visual method. With it, the local test page and an external site appeared.
+5. **From debugger to files.** Until then, a debugger made the corrections in memory on every start. They became file edits made on the user's PC, and an installer and uninstaller were written around them.
+6. **Second PC.** The first installer version worked there, including the restart.
+7. **Tabs solved.** A changed interface identifier had turned the whole tab row into a drag area.
+8. **Links solved.** Links had worked under the debugger and failed without it. At first this was put down to function numbers, which was wrong. A test page that counted events showed that the button press was missing. Recording calls without a debugger led to the activation question that Windows asks on every click.
+
+### Lessons
+
+- The place of a crash was rarely the place of the mistake.
+- A debugger is part of the experiment. Here it hid a fault for hours.
+- Small programs that reproduce one step without the browser gave the clearest answers.
+
+What remains is listed in [open problems](../next-diagnostic.md).

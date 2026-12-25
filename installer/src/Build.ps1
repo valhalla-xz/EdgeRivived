@@ -2,7 +2,7 @@
 . (Join-Path $PSScriptRoot 'Patch.ps1')
 $script:AppFolder = 'SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe'
 $script:PackageName = 'Microsoft.MicrosoftEdge'      # the 2015 resource index only matches this name
-$script:PackageVersion = '44.10240.16384.100'
+$script:PackageVersion = '44.10240.16384.103'
 
 if (-not ('EdgeRevived.Identity' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -103,11 +103,12 @@ function New-EdgePackage([string]$RtmWindows, [string]$Work, [string]$ToolFolder
     Copy-Item -LiteralPath "$sys\edgehtml.dll", "$sys\WinMetadata\Windows.UI.Xaml.winmd" -Destination $payload
     foreach ($n in 'BrokerLib.dll', 'browcli.dll', 'browser.dll', 'BrowserSettingSync.dll', 'browser_broker.exe', 'browseui.dll', 'crypt32.dll', 'ieproxy.dll', 'iertutil.dll', 'mpr.dll', 'oleaut32.dll', 'urlmon.dll', 'wininet.dll', 'xmllite.dll') { Copy-Item -LiteralPath "$sys\$n" -Destination $broker }
     Copy-Item -LiteralPath "$sys\ieapfltr.dll" -Destination "$payload\RTMFilter"
-    foreach ($n in 'urlmon.dll', 'ieapfltr.dll', 'Chakra.dll') { Copy-Item -LiteralPath "$sys\$n" -Destination $local }
+    foreach ($n in 'urlmon.dll', 'ieapfltr.dll', 'Chakra.dll', 'F12\F12Platform2.dll', 'F12\F12Script2.dll', 'F12\F12Tab2.dll', 'F12\DiagnosticsTap.dll') { Copy-Item -LiteralPath "$sys\$n" -Destination $local }
     Get-ChildItem -LiteralPath $payload, $local -Recurse -File | ForEach-Object { $_.IsReadOnly = $false }
 
     Convert-RtmFile $exe "$payload\MicrosoftEdge.exe" $spec.'MicrosoftEdge.exe'
-    Convert-RtmFile "$app\eModel.dll" "$payload\eModel.dll" $spec.'eModel.dll' -HostOrdinals
+    Convert-RtmFile "$app\eModel.dll" "$payload\eModel.dll" $spec.'eModel.dll'
+    Convert-RtmFile "$app\F12AppFrame2.dll" "$payload\F12AppFrame2.dll" $spec.'F12AppFrame2.dll'
     Convert-RtmFile "$sys\iertutil.dll" "$local\iertutil.dll" $spec.'iertutil.dll'
     Convert-RtmFile "$sys\browserbroker.dll" "$broker\browserbroker.dll" $spec.'browserbroker.dll'
     foreach ($d in "$broker\browser_broker.exe.local", $local) { Copy-Item -LiteralPath "$broker\browserbroker.dll" -Destination $d }

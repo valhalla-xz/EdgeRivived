@@ -124,7 +124,7 @@ try {
     if (Get-Process MicrosoftEdge, MicrosoftEdgeCP, browser_broker -ErrorAction SilentlyContinue) { throw (T '旧 Edge が起動中です。閉じてからやり直してください。' 'The original Edge is running. Close it first.') }
     if ((Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy' -ErrorAction SilentlyContinue).VerifiedAndReputablePolicyState -eq 1) { throw (T 'Smart App Control が有効な PC では動きません。何も変更していません。' 'This does not work on a PC with Smart App Control turned on. Nothing was changed.') }
     [void](Get-BrokerPermission)
-    . (Join-Path $PSScriptRoot 'src\Build.ps1'); [void](Get-HostOrdinalEdits)
+    . (Join-Path $PSScriptRoot 'src\Build.ps1'); foreach ($f in 'eModel.dll', 'MicrosoftEdge.exe', 'F12AppFrame2.dll') { [void](Get-HostEdits $f) }
     $build = "$([Environment]::OSVersion.Version.Build)"
     if ($build -notin $tested) { Write-Host (T "このWindowsのビルド $build では未確認です。動かない可能性があります。" "Windows build $build has not been tested. It may not work.") -ForegroundColor Yellow }
 

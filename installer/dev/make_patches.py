@@ -77,7 +77,7 @@ MAGIC = b'\x48\xb8' + struct.pack('<Q', 0x1122334455667788)
 IMG = pe(APP + 'eModel.dll')[2]
 exc = pe(APP + 'eModel.dll')[3]
 def emodel_code(DATA):
-    code = bytearray(b'\xcc' * 0x680); fn = []
+    code = bytearray(b'\xcc' * 0x690); fn = []
     for name, at in (('bridge_add', 0), ('bridge_remove', 0x400)):
         c, un = br[name]
         if c.count(MAGIC) != 1 or len(c) > (0x400 if at == 0 else 0x200): raise SystemExit('unexpected code for ' + name)
@@ -90,6 +90,7 @@ def emodel_code(DATA):
     code[t:t + len(b)] = b; fn.append((t, t + len(b), bytes.fromhex('0104010004420000')))
     t = 0x640; b = b'\x48\x8b\xd3\x48\x8b\xce'; b += jmp(IMG + t + len(b), IMG + 0x400); code[t:t + len(b)] = b      # rdx=rbx, rcx=rsi
     t = 0x660; b = b'\x48\x8b\x55\x50\x48\x8b\xce'; b += jmp(IMG + t + len(b), IMG + 0x400); code[t:t + len(b)] = b  # rdx=[rbp+50h], rcx=rsi
+    t = 0x670; b = b'\x83\xfa\x21\x74\x06\xff\x25'; b += r32(IMG + t + len(b), 0x2ec298) + b'\xb8\x03\0\0\0\xc3'; code[t:t + len(b)] = b   # WM_MOUSEACTIVATE: MA_NOACTIVATE, else jmp DefWindowProcW
     return code, fn
 code, fn = emodel_code(IMG + 0x1000)
 size = len(code) + sum(len(u) + 4 for *_, u in fn); DATA = IMG + ((size + 15 & ~15) + exc[1] + 12 * len(fn) + 0xfff & ~0xfff)
@@ -100,11 +101,13 @@ files = dict([
   (0x67d10, call(0x67d10, IMG + 0x600) + nop(1), 'show content visuals through a shared visual'),
   (0xe5624, call(0xe5624, IMG + 0x640) + nop(3), 'matching removal'),
   (0xe5652, call(0xe5652, IMG + 0x660) + nop(4), 'matching removal of the previous visual'),
+  (0x3256a, call(0x3256a, IMG + 0x670) + nop(1), 'a click in the page must not ask for activation: Windows refuses it and drops the button press'),
   (0xaa4d4, nop(6), 'a refused DetachInputQueues must not end the browser'),
   (0xaa570, nop(6), 'a refused ReattachInputQueues must not end the browser')], code, fn, 0x1000),
  finish(APP + 'MicrosoftEdge.exe', 'MicrosoftEdge.exe', [
   (0x8e68e, b'\x40', 'CloseRequest: add_CloseRequested is slot 8 now'),
   (0x124f77, b'\x40', 'same, developer tools page')]),
+ finish(APP + 'F12AppFrame2.dll', 'F12AppFrame2.dll', []),   # only host-read edits, see src/Patch.ps1
 ])
 IMG2 = pe('System32/iertutil.dll')[2]
 # sub rsp,38h; lea rax,[rbp-48h]; mov [rsp+20h],rax; xor r8d,r8d; xor r9d,r9d; mov rcx,rdi; call rbx; add rsp,38h; ret

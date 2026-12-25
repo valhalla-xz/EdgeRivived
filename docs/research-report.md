@@ -1,19 +1,47 @@
 # Research report: EdgeHTML on current Windows
 
-## Summary
+[日本語](research-report_JA.md)
 
-The original Windows 10 RTM EdgeHTML application has been made to start far enough to exercise its packaged application and BrowserBroker integration on a current Windows 11 build. Captures now show the original browser window rendering, but navigation still crashes. The latest useful diagnostic boundary is a BrowserBroker COM/RPC call: the request reaches the server, but the broker fails during NDR parameter cleanup. A stable session and successful external page load have not been established.
+## Question and answer
 
-## Observations
+Can the original `MicrosoftEdge.exe` from Windows 10 version 1507 run on Windows 11, stay open and render pages with its own engine?
 
-1. **The launch path is real.** Packaged activation starts the legacy Edge process and reaches the BrowserBroker integration. This distinguishes the current blocker from a simple missing executable or an activation request that never launches the app.
-2. **The broker receives a COM/RPC request.** Tracing identified the BrowserBroker factory interface (`IBrowserBrokerFactory`, IID `{2DCC0BD5-890B-401C-9801-23B043FF491A}`) and operation 3 in the observed path.
-3. **The broker fails during RPC cleanup.** The captured failure path goes through `NdrStubCall2`, `NdrpFreeParams`, `NdrOleFree`, and heap freeing, followed by fail-fast `0xC0000409` (subcode `0x23`). The observed `NdrOleFree` argument was `0x3`. This is evidence of a marshalling/ownership incompatibility or invalid data reaching cleanup; it does not by itself identify which side supplied the invalid value or prove memory corruption.
-4. **One client-side DLL substitution was insufficient.** Loading the RTM OLEAUT32 in the client did not eliminate the broker-side failure.
-5. **The RTM RPC-runtime test is inconclusive.** Staging the RTM RPCRT4 was followed by activation failure `0x8027025B` before either target process was observed. There is no evidence from that run that the RTM RPC runtime loaded or handled the call.
+**Yes, on the tested PCs**, with 2015 libraries kept private to its package and small corrections to five of its files. It is an experiment, not a usable everyday browser.
 
-## What this does and does not establish
+## What was observed
 
-The evidence narrows the next investigation to the COM proxy/stub contract, NDR format and ownership rules, and the exact parameter values at the broker boundary. It does not yet prove that a particular Windows 11 RPC defect is responsible. It also does not establish that bypassing BrowserBroker would be safe or sufficient; EdgeHTML uses broker-mediated platform services as part of its normal startup.
+| Function | Result |
+| --- | --- |
+| Start from the Start menu, stay open, close, reopen | Works |
+| Local and external pages, scrolling | Works |
+| Links, typing in input fields | Works |
+| Adding, closing and switching tabs with the mouse | Works |
+| Raising a background window by clicking its page | Does not work; clicking a tab or the top bar does |
+| Developer tools | Window stays open, content is blank |
+| Task Manager while the browser runs | Closes |
+| Uninstallation | Package, data, certificate, task and broker permission restored; checked on one PC with an earlier version |
 
-The test runs were page-free. The report deliberately omits machine and user paths, account and package SIDs, process identifiers, certificate details, exact run times, raw traces, dumps, and command lines. No Microsoft executable, DLL, manifest, resource package, or other Microsoft-authored asset is distributed here.
+Tested with a Japanese ISO. The current version (`.103`) ran on one PC with Windows build 26300. An earlier version also ran on a second PC.
+
+## Findings
+
+1. **The engine was not the obstacle.** Every failure that was explained lies where 2015 code meets a private Windows interface that has changed: an extra argument, a shifted slot, a moved function number, a new identifier.
+2. **The errors showed up far from their causes.** The broker failed in RPC cleanup because an unrelated `ntdll` call had overwritten one of its arguments. The browser "closed by itself" because it asked to be closed.
+3. **The white page was an attachment problem.** The page was loaded and drawn, but current XAML refuses the older kind of visual. A shared visual connects the two.
+4. **A debugger changed the result.** Links worked whenever a debugger was attached. Any click test made that way is misleading.
+
+The [technical overview](technical-overview.md) explains each correction.
+
+## Corrected conclusions
+
+- Earlier versions of this report placed the broker failure in the RPC contract or in the ownership of its data. The cause was the argument count of `RtlQueryPackageClaims`.
+- Loading the 2015 OLE Automation or RPC runtime was therefore never going to help.
+- An explanation of the dead links by wrong function numbers in later page processes was also refuted.
+
+## Limits
+
+- Few PCs and only one ISO language have been tested. Another Windows build may break it.
+- Why Windows drops the click, and why it refuses to raise the window, are not known for certain.
+- Signing in, downloads, printing, media, extensions and long sessions have not been tested systematically.
+
+Machine paths, account and package identifiers, raw traces and dumps are left out on purpose. No Microsoft file is distributed here.

@@ -2,6 +2,10 @@
 $ErrorActionPreference = 'Stop'; $root = Split-Path $PSScriptRoot; $bad = 0
 function Check([string]$Name, [bool]$Ok, [string]$Info = '') { "$(if ($Ok) { 'ok  ' } else { 'FAIL' }) $Name $Info"; if (-not $Ok) { $script:bad++ } }
 foreach ($f in Get-ChildItem -LiteralPath $root -Recurse -Filter *.ps1) { $e = $null; [void][Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e); Check "syntax $($f.Name)" (-not $e) "$($e | Select-Object -First 1)" }
+$ast = @(Get-ChildItem -LiteralPath $root -Recurse -Filter *.ps1 | ForEach-Object { [Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$null) })
+$own = @($ast | ForEach-Object { $_.FindAll({ $args[0] -is [Management.Automation.Language.FunctionDefinitionAst] }, $true) } | ForEach-Object { $_.Name })
+$calls = @($ast | ForEach-Object { $_.FindAll({ $args[0] -is [Management.Automation.Language.CommandAst] }, $true) } | ForEach-Object { $_.GetCommandName() } | Where-Object { $_ } | Sort-Object -Unique)
+$lost = @($calls | Where-Object { $_ -notin $own -and -not (Get-Command $_ -ErrorAction SilentlyContinue) }); Check "every called command exists ($($calls.Count))" (-not $lost) ($lost -join ', ')
 . (Join-Path $root 'src\System.ps1')
 $sid = 'S-1-15-2-1-2-3-4-5-6-7'; $a = Get-BrokerPermission; $b = Edit-BrokerPermission $a $sid; $c = Edit-BrokerPermission $b $sid -Remove
 $x = New-Object Security.AccessControl.RawSecurityDescriptor $a, 0; $y = New-Object Security.AccessControl.RawSecurityDescriptor $b, 0; $z = New-Object Security.AccessControl.RawSecurityDescriptor $c, 0

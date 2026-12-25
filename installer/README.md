@@ -4,7 +4,7 @@
 
 Installs the original EdgeHTML browser from Windows 10 version 1507 (build 10240) next to the current Edge on Windows 11.
 
-**Status: works on two PCs with a Japanese ISO** (installation, restart, page display, links, closing and reopening). One of them runs Windows build 26300. Other Windows builds and ISO languages may not work.
+**Status: works with a Japanese ISO on Windows build 26300** (page display, links, input fields, tabs, closing and reopening). An earlier version also worked on a second PC, including the restart. Other Windows builds and ISO languages may not work.
 
 > This browser is from 2015 and gets no security updates. Do not sign in or enter personal data with it.
 
@@ -22,7 +22,7 @@ Put the ISO in the same folder as `Install.ps1`. Any file name works: the script
 powershell -ExecutionPolicy Bypass -File .\Install.ps1
 ```
 
-The script opens the ISO read-only with DISM, copies the needed files, applies `patches.json` to four of them on your PC, and builds and signs a package there.
+The script opens the ISO read-only with DISM, copies the needed files, corrects five of them on your PC, and builds and signs a package there.
 
 ## What it changes on the PC
 
@@ -47,7 +47,14 @@ Run `Report.ps1`, read the text file it puts on the desktop, and paste it into a
 
 ## Known problems
 
-Developer tools crash. Many current sites do not display fully. HTTPS pages can be slow.
+- Developer tools open, but their content is blank.
+- Task Manager closes while this browser runs. Close the browser first.
+- Clicking the page of a background window does not bring it to the front. Click a tab or the top bar instead.
+- Many current sites do not display fully. HTTPS pages can be slow.
+
+To change to a newer version of this installer, run `Uninstall.ps1` first. That removes favorites and history.
+
+[How the port works](../docs/technical-overview.md)
 
 ## For developers
 

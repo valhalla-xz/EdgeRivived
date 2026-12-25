@@ -38,10 +38,15 @@ if e:
     fr = (Q * 32)(); fr[10] = 0x3333
     F(tramp(code + 0x660, rsi=par, rbp=C.addressof(fr)))(0, 0, 0, 0); ck('RemoveVisual (previous)', seen[-1] == ('rem', par, 0x3333))
     # A refused visual must go on to the bridge: here its first step (QueryInterface on the device) fails with E_FAIL.
-    par2 = obj({16: ((P, P, I, P), lambda a, b, c, d: -2147467262)})
-    Q.from_address(par2 - 0x140).value = obj({0: ((P, P, P), lambda a, b, c: -2147467259)})
-    r = F(tramp(code + 0x600, want='edi'))(par2, 0x1111, 1, 0); ck('refused visual takes the bridge path', Q.from_address(e + 0x57d008).value & 0xffffffff == 1, '%08X' % r)
-    for rva, tgt in ((0x67d10, 0x600), (0xe5624, 0x640), (0xe5652, 0x660)):
+    asked = []
+    par2 = obj({0: ((P, P, P), lambda a, b, c: asked.append(C.string_at(b, 16)) or -2147467259), 16: ((P, P, I, P), lambda a, b, c, d: -2147467262)})
+    r = F(tramp(code + 0x600, want='edi'))(par2, 0x1111, 1, 0)
+    ck('refused visual takes the bridge path', len(asked) == 1 and asked[0][:4] == bytes.fromhex('45adb4bc'), '%08X' % r)
+    f = P(); dw = C.windll.user32.DefWindowProcW; C.windll.user32.GetDesktopWindow.restype = P; desk = C.windll.user32.GetDesktopWindow()
+    old = C.c_uint(); k.VirtualProtect.argtypes = [P, C.c_size_t, C.c_uint, P]; k.VirtualProtect(e + 0x2ec298, 8, 4, C.byref(old)); Q.from_address(e + 0x2ec298).value = C.cast(dw, P).value
+    w = C.WINFUNCTYPE(C.c_ssize_t, P, C.c_uint, Q, Q)(code + 0x670); d = C.WINFUNCTYPE(C.c_ssize_t, P, C.c_uint, Q, Q)(C.cast(dw, P).value)
+    ck('page click: no activation', w(desk, 0x21, 0, 0) == 3); ck('other messages reach DefWindowProc', [w(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)] == [d(desk, x, 0, 0) for x in (0x84, 0x20, 0x0e)])
+    for rva, tgt in ((0x3256a, 0x670), (0x67d10, 0x600), (0xe5624, 0x640), (0xe5652, 0x660)):
         b = C.string_at(e + rva, 5); ck('call site 0x%x' % rva, b[0] == 0xe8 and rva + 5 + struct.unpack('<i', b[1:])[0] == IMG + tgt)
 i = load('iertutil.dll')
 if i:
@@ -58,6 +63,12 @@ if i: unwind('iertutil', i, (0x376006, 0x2949))
 spec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'patches.json')))['files']
 for n, s in spec.items():
     a = open(os.path.join(win, s['file']), 'rb').read(); b = open(os.path.join(work, n), 'rb').read()
-    d = sum(x != y for x, y in zip(a[0x400:], b[0x400:])); lim = sum(len(x['bytes']) // 2 for x in s['edits']) + 6
+    d = sum(x != y for x, y in zip(a[0x400:], b[0x400:])); lim = sum(len(x['bytes']) // 2 for x in s['edits']) + (16 if n == 'MicrosoftEdge.exe' else 6)
     ck(n + ' changed bytes in the original part', 0 < d <= lim, '%d of at most %d; %d bytes appended' % (d, lim, len(b) - len(a)))
+import uuid
+host = open(os.path.join(os.environ['WINDIR'], 'System32', 'twinapi.appcore.dll'), 'rb').read()
+old, now = (uuid.UUID(x).bytes_le for x in ('a3aa412f-d204-4295-b7c9-42792a159251', '6e470d39-e79f-453c-92ef-6310edefd440'))
+x = open(os.path.join(work, 'MicrosoftEdge.exe'), 'rb').read(); want = now if now in host else old
+ck('title bar identifier is the one this Windows knows', x.count(want) == 1 and x[0x321e58:0x321e68] == want and want in host)
+x = open(os.path.join(work, 'F12AppFrame2.dll'), 'rb').read(); ck('no old dcomp ordinal left in F12AppFrame2', struct.pack('<Q', 1 << 63 | 1017) not in x)
 print('FAILED: %d' % len(bad)); sys.exit(bool(bad))
