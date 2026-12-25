@@ -31,7 +31,7 @@ Japanese versions: [README_JA.md](README_JA.md)
 
 ## Scope and safety
 
-This repository includes project documentation and an experimental installer toolchain under `installer/`. It intentionally excludes Microsoft binaries, extracted operating-system files, package images, signing material, and raw traces or dumps. Testing has involved non-default developer and compatibility settings on a Windows host; the compatibility documents do not provide a ready-to-run setup procedure. Do not treat this work as a supported configuration or deploy it on a production machine.
+This repository includes project documentation and an experimental installer under `installer/`. The installer has not completed a full run: the same corrections worked when applied to the running browser on one Windows 11 build 26300 test PC using a Japanese ISO, while the installer itself has only passed offline checks. Other Windows builds and ISO languages are untested. The repository excludes Microsoft binaries, extracted operating-system files, package images, signing material, and raw traces or dumps. Do not treat this work as a supported configuration or deploy it on a production machine.
 
 ## License
 

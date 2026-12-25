@@ -433,7 +433,7 @@
 
 - A restoration helper later verified the AppID owner as SYSTEM while leaving DACL and launch permission data unchanged.
 
-- This history is a reason to keep the published report descriptive rather than publish privileged repair scripts.
+- This history is why the published report remains descriptive about privileged host changes. The repository now also includes a separate experimental installer under `installer/`; it has not completed a full run, and its status and limits are documented there.
 
 ## 11. Current interpretation
 
@@ -521,11 +521,11 @@
 
 - The project does not claim that its experimental host configuration is supported by Microsoft.
 
-### 13.2 Excluded material
+### 13.2 Included and excluded material
 
 - No Microsoft executable, DLL, manifest, resource package, or operating-system image is included.
 
-- No package installer, certificate generator, registry editor, ACL editor, or privileged repair script is included.
+- The current repository includes an experimental package installer under `installer/`, with certificate, registry, and launch-permission operations. It has not completed a full run; the same corrections worked when applied to the running browser on one test PC, while the installer itself has only passed offline checks.
 
 - No raw trace, dump, event export, or host-specific command transcript is included.
 
